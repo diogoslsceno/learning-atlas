@@ -1,0 +1,636 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Learning Atlas — Catálogo Consolidado de Engenharia de Software e Agentes de IA",
+  "description": "Base estruturada de estudos técnicos sobre os 13 repositórios do workspace learning, cobrindo arquiteturas de agentes, servidores MCP, design systems, segurança ofensiva/defensiva e monorepos em escala.",
+  "categories": [
+    "Agentes, MCP & CLI Toolkits",
+    "Workflows, SDD & Meta-Skills",
+    "UI/UX & Design Systems",
+    "Segurança & Plataforma Full-Stack"
+  ],
+  "repositories": [
+    {
+      "id": "understand-anything",
+      "name": "Understand-Anything",
+      "source_relpath": "learning/Understand-Anything",
+      "category": "Agentes, MCP & CLI Toolkits",
+      "version": "2.9.8",
+      "stack": [
+        "TypeScript",
+        "Node.js",
+        "pnpm",
+        "Zod",
+        "web-tree-sitter",
+        "Fuse.js",
+        "MCP"
+      ],
+      "focus": "Análise estrutural de repositórios em grafos de conhecimento persistidos com AST multi-linguagem, agrupamento por comunidades e viewer web local seguro.",
+      "architecture": "Monorepo pnpm combinando plugin (12 agentes, 9 skills), packages/core (AST, Louvain, Zod auto-repair), servidor MCP e viewer HTTP restrito a localhost.",
+      "core_patterns": [
+        "KnowledgeGraphSchema com validação e auto-reparo (validateGraph, sanitizeGraph, autoFixGraph)",
+        "Atualização incremental baseada em SHA (.ua/, prepare-incremental.mjs, classifyUpdate -> SKIP|PARTIAL|ARCHITECTURE|FULL)",
+        "Detecção de comunidades via Louvain (graphology-communities-louvain) e busca híbrida (Fuse.js + cosineSimilarity)",
+        "Parsing multi-linguagem com web-tree-sitter (incluindo WASM para Dart e Swift)"
+      ],
+      "key_files": [
+        "understand-anything-plugin/",
+        "packages/core/",
+        "mcp/",
+        "viewer/",
+        "dashboard/"
+      ],
+      "security_controls": [
+        "Bind estrito em 127.0.0.1 no viewer local",
+        "Token aleatório de sessão ACCESS_TOKEN via crypto.randomBytes(16)",
+        "Sanitização de caminhos (sanitiseFilePaths) e limite MAX_SOURCE_FILE_BYTES = 1 MB"
+      ],
+      "agent_ux_patterns": [
+        "Grafo persistido em .ua/ evitando re-leitura integral do repositório",
+        "Orquestração especializada com 12 agentes e 9 skills"
+      ],
+      "doc_path": "docs/repos/understand-anything.md",
+      "playbooks": [
+        "docs/playbooks/01-agent-ux-and-mcp.md",
+        "docs/playbooks/02-security-and-appsec.md"
+      ]
+    },
+    {
+      "id": "cli-anything",
+      "name": "CLI-Anything",
+      "source_relpath": "learning/CLI-Anything",
+      "category": "Agentes, MCP & CLI Toolkits",
+      "version": "namespace-packages",
+      "stack": [
+        "Python",
+        "PEP 420",
+        "Click",
+        "prompt-toolkit",
+        "ast",
+        "ThreadingHTTPServer"
+      ],
+      "focus": "Metodologia e harness para transformar aplicações GUI em CLIs agent-native estruturadas, testáveis por magic bytes e integradas via catálogo cli-hub.",
+      "architecture": "Pacotes de namespace PEP 420 (cli_anything/ sem __init__.py) somados ao registro central cli_hub e guia normativo HARNESS.md em 7 fases.",
+      "core_patterns": [
+        "Dual-mode CLI/REPL (Click + ReplSkin em prompt-toolkit) com suporte universal a --json",
+        "Códigos de saída semânticos (EXIT_OK=0, EXIT_FAIL=1, EXIT_USAGE=2, EXIT_PARTIAL=3)",
+        "Sessão stateful com undo/redo (MAX_UNDO=50, copy.deepcopy), lock fcntl.flock (_locked_save_json) e auto-save em @cli.result_callback()",
+        "Geração automática de skills com validação sintática via ast.parse em skill_generator.py"
+      ],
+      "key_files": [
+        "HARNESS.md",
+        "cli_anything/",
+        "cli_hub/cli.py",
+        "cli_hub/registry.py",
+        "cli_hub/installer.py",
+        "cli_hub/matrix.py",
+        "cli_hub/preview.py",
+        "cli_hub/analytics.py"
+      ],
+      "security_controls": [
+        "Lock exclusivo de arquivo via fcntl.flock contra corrupção concorrente de estado",
+        "Modo --dry-run para inspeção prévia sem mutação destrutiva",
+        "Cache endereçado por SHA-256 no preview-bundle/v1"
+      ],
+      "agent_ux_patterns": [
+        "Contratos --json previsíveis e códigos de saída semânticos para agentes",
+        "Verificação E2E de artefatos gerados por assinatura de bytes (PNG_MAGIC, %PDF-)"
+      ],
+      "doc_path": "docs/repos/cli-anything.md",
+      "playbooks": [
+        "docs/playbooks/01-agent-ux-and-mcp.md",
+        "docs/playbooks/03-workflows-tdd-and-evals.md"
+      ]
+    },
+    {
+      "id": "serena",
+      "name": "Serena",
+      "source_relpath": "learning/serena",
+      "category": "Agentes, MCP & CLI Toolkits",
+      "version": "2.1.1.dev0",
+      "stack": [
+        "Python",
+        "FastMCP",
+        "LSP (JSON-RPC 2.0)",
+        "hatchling",
+        "uv",
+        "poethepoet",
+        "ruff",
+        "ty",
+        "pytest",
+        "syrupy"
+      ],
+      "focus": "Toolkit semântico de leitura e edição de código baseado em Language Server Protocol (40+ linguagens) exposto via FastMCP e hooks.",
+      "architecture": "Núcleo em três pacotes (src/serena/, src/solidlsp/, src/interprompt/) conectando SolidLanguageServer via stdio JSON-RPC a ferramentas MCP tipadas e TaskExecutor em thread dedicada.",
+      "core_patterns": [
+        "Abstração unificada SolidLanguageServer para 40+ servidores LSP com buffer por contagem de referência (LSPFileBuffer)",
+        "Edição simbólica precisa via Symbol/CodeEditor e WorkspaceEdit sem reescrever arquivos inteiros",
+        "Serialização segura de cache com SafePickleLoader baseado em allowlist",
+        "Fast-path de hooks (serena-hooks) com lista EDIT_CAPABLE_TOOL_NAMES gerada por código"
+      ],
+      "key_files": [
+        "src/serena/",
+        "src/solidlsp/",
+        "src/interprompt/"
+      ],
+      "security_controls": [
+        "Verificação de confiança de projeto (Project.is_trusted())",
+        "Bloqueio de fuga por symlink (_is_symlink_escaping_project_trust_boundary)",
+        "Comparação em tempo constante com secrets.compare_digest em ProjectServer",
+        "Sanitização de schemas de ferramentas OpenAI (_sanitize_for_openai_tools) e SafePickleLoader"
+      ],
+      "agent_ux_patterns": [
+        "Navegação e refatoração por símbolo sem despejar arquivos longos na janela de contexto",
+        "Facade REPL ergonômica (SerenaRepl: s.lsp, s.edit, s.info)"
+      ],
+      "doc_path": "docs/repos/serena.md",
+      "playbooks": [
+        "docs/playbooks/01-agent-ux-and-mcp.md",
+        "docs/playbooks/02-security-and-appsec.md"
+      ]
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "source_relpath": "learning/context7",
+      "category": "Agentes, MCP & CLI Toolkits",
+      "version": "mcp-4.9.6",
+      "stack": [
+        "TypeScript",
+        "Node.js",
+        "pnpm",
+        "MCP SDK",
+        "Express",
+        "Zod",
+        "jose",
+        "OpenTelemetry",
+        "Prometheus"
+      ],
+      "focus": "Plataforma @upstash/context7 de injeção de documentação atualizada e distribuição multi-agente via servidor MCP stateless e CLI/SDK.",
+      "architecture": "Workspace pnpm (packages/mcp, cli, sdk, tools-ai-sdk, admin-mcp, opencode, pi) usando Express + McpServer stateless com AsyncLocalStorage e plugins para mais de 10 agentes.",
+      "core_patterns": [
+        "McpServer stateless por requisição com AsyncLocalStorage e filterBatchSelfCancellations",
+        "Normalização defensiva de parâmetros com z.preprocess (aliasArgs, clampNumbers, queryAsPattern)",
+        "Patch não-destrutivo de configurações JSON/JSONC via jsonc-parser",
+        "Composição de AbortSignal e retentativas idempotentes no HttpClient + observabilidade OpenTelemetry/Prometheus"
+      ],
+      "key_files": [
+        "packages/mcp/",
+        "packages/cli/",
+        "packages/sdk/",
+        "packages/tools-ai-sdk/",
+        "packages/admin-mcp/",
+        "packages/opencode/",
+        "packages/pi/"
+      ],
+      "security_controls": [
+        "Isolamento de dados externos contra prompt injection com delimitador aleatório <untrusted-data-${randomUUID()}> e stripVTControlCharacters",
+        "Criptografia autenticada aes-256-gcm (sealMcpAssertion) para asserções MCP",
+        "Autenticação JWT/JWKS multi-emissor via jose e RFC 9728",
+        "Supply-chain guard no pnpm workspace (minimumReleaseAge: 10080)"
+      ],
+      "agent_ux_patterns": [
+        "Controle de visibilidade explícito entre modelo e aplicação (visibility: [\"app\"]|[\"model\"])",
+        "Cache LRU SHA-256 em skills.ts, contagem de uso em team-skills-usage.ts e experimento A/B em instructions-experiment.ts"
+      ],
+      "doc_path": "docs/repos/context7.md",
+      "playbooks": [
+        "docs/playbooks/01-agent-ux-and-mcp.md",
+        "docs/playbooks/02-security-and-appsec.md"
+      ]
+    },
+    {
+      "id": "unslop",
+      "name": "Unslop",
+      "source_relpath": "learning/unslop",
+      "category": "UI/UX & Design Systems",
+      "version": "cc-by-4.0",
+      "stack": [
+        "JavaScript (ESM)",
+        "Node.js",
+        "Playwright",
+        "CSS3",
+        "ffmpeg"
+      ],
+      "focus": "Skill cirúrgica de auditoria e refino visual/UI em 9 passes que elimina traços genéricos de IA, valida RTL e produz comparações antes/depois autocontidas.",
+      "architecture": "Skill Node ESM sem package.json na raiz (skills/unslop/) combinando referências normativas, captura Playwright autocontida com URLs data: e renderização de vídeo de história visual.",
+      "core_patterns": [
+        "Fluxo disciplinado de 9 passes (Spacing, Color, Icons, Copy, Type, Layout, Details, Visuals, Motion)",
+        "Sistema de tokens 4px grid com paletas Graphite/Warm/Ink, 1 acento (>= 4.5:1) e curva cubic-bezier(0.22,1,0.36,1)",
+        "Suporte RTL (hebraico/árabe com <bdi>, Intl.NumberFormat, propriedades lógicas) e tipografia CJK dedicada (references/cjk.md)",
+        "Snapshot Playwright autocontido (incluindo folhas file:) convertendo ativos para data: URLs e removendo <script>/srcset"
+      ],
+      "key_files": [
+        "skills/unslop/SKILL.md",
+        "skills/unslop/agents/openai.yaml",
+        "skills/unslop/references/",
+        "skills/unslop/scripts/snapshot.mjs",
+        "skills/unslop/scripts/story.mjs",
+        "skills/unslop/scripts/story-path.mjs"
+      ],
+      "security_controls": [
+        "resolveStoryFile usa realpathSync e path.relative contra escape por symlink e ataque de prefixo irmão",
+        "Snapshots sanitizados removendo tags <script> executáveis"
+      ],
+      "agent_ux_patterns": [
+        "Critérios mensuráveis (9 passes objetivos) contra 'AI slop'",
+        "Geração automática de vídeo 60fps (unslop-story.mp4 via ffmpeg) para inspeção humana"
+      ],
+      "doc_path": "docs/repos/unslop.md",
+      "playbooks": [
+        "docs/playbooks/04-ui-design-systems.md",
+        "docs/playbooks/02-security-and-appsec.md"
+      ]
+    },
+    {
+      "id": "gstack",
+      "name": "Gstack",
+      "source_relpath": "learning/gstack",
+      "category": "Workflows, SDD & Meta-Skills",
+      "version": "1.109.0",
+      "stack": [
+        "TypeScript",
+        "Bun",
+        "Playwright",
+        "ONNX",
+        "Markdown Templates"
+      ],
+      "focus": "Fábrica multi-agente e navegador daemon para IA com mais de 60 skills compiladas para 13 hosts, pipeline Autoplan/Review Army e evals em 3 níveis.",
+      "architecture": "Motor Bun/TypeScript compilando SKILL.md.tmpl + sections/*.md.tmpl para 13 hosts via gen-skill-docs.ts, apoiado pelo daemon de browser $B em browse/src/server.ts e sidecar ONNX.",
+      "core_patterns": [
+        "Compilação de 60+ skills via templates (scripts/gen-skill-docs.ts) e detecção de drift em CI (scripts/skill-check.ts)",
+        "Maquinário Autoplan (CEO -> Design -> DX -> Eng), Review Army, Evidence-Backed Blocker Gate (gstack-review-precision) e /ci-audit + /port",
+        "Log de decisões append-only (.gstack/decisions.jsonl) sem conflitos de merge (gstack-jsonl-merge + appendJsonl O_APPEND)",
+        "Orçamento explícito de contexto (Core-10 + packs opt-in + preamble-hoist.ts + docs/context-bill.md) e daemon $B ariaSnapshot() (@e1/@c1)"
+      ],
+      "key_files": [
+        "scripts/gen-skill-docs.ts",
+        "scripts/skill-check.ts",
+        "hosts/define-host.ts",
+        "browse/src/server.ts",
+        "bin/gstack-doctor",
+        "lib/repo-trap-scan.ts",
+        "lib/gstack-decision-repo.ts",
+        "docs/context-bill.md"
+      ],
+      "security_controls": [
+        "Scanner estático anti-armadilhas (gstack-doctor --scan-repo / lib/repo-trap-scan.ts) contra hooks Git, tasks VS Code, Dev Containers, MCPs locais e Unicode bidi",
+        "Dois listeners TCP isolados em browse/src/server.ts e sidecar ONNX anti-prompt-injection (security-sidecar-entry.ts)",
+        "Recibos de egresso encadeados por hash (egress-receipt.ts), stripLoneSurrogates e guarda --check-append-only",
+        "Isolamento de execução Bun com --no-env-file --config=/dev/null e PID locks via linkSync"
+      ],
+      "agent_ux_patterns": [
+        "Referências compactas @e1/@c1 via ariaSnapshot() reduzindo drasticamente tokens de DOM",
+        "Avaliação de skills em 3 níveis para evitar regressões silenciosas"
+      ],
+      "doc_path": "docs/repos/gstack.md",
+      "playbooks": [
+        "docs/playbooks/03-workflows-tdd-and-evals.md",
+        "docs/playbooks/02-security-and-appsec.md"
+      ]
+    },
+    {
+      "id": "spec-kit",
+      "name": "Spec-Kit",
+      "source_relpath": "learning/spec-kit",
+      "category": "Workflows, SDD & Meta-Skills",
+      "version": "1.4.9.dev0",
+      "stack": [
+        "Python",
+        "Typer",
+        "Rich",
+        "Pydantic",
+        "Lark",
+        "PyYAML",
+        "MCP",
+        "Bash",
+        "PowerShell"
+      ],
+      "focus": "Plataforma oficial de Spec-Driven Development (SDD) da GitHub (specify-cli) com 43 integrações nativas, motor de workflows Lark e paridade Bash/PowerShell/Python.",
+      "architecture": "Arquitetura hexagonal (camada compartilhada _operation_* separada de command_*.py e mcp_*.py), registries explícitos (INTEGRATION_REGISTRY, STEP_REGISTRY, AUTH_REGISTRY) e core_pack offline embutido via Hatchling.",
+      "core_patterns": [
+        "Ciclo SDD governado por constituição: constitution -> specify -> clarify -> plan -> checklist -> tasks -> analyze -> implement -> converge",
+        "Resolução em 4 camadas (PresetResolver): overrides -> presets -> extensões -> core templates",
+        "Motor de workflows resumível com 14 step types e parser LALR Lark (workflows/expressions/engine.py)",
+        "Paridade funcional tripla Bash 3.2 (macOS) / Windows PowerShell 5.1 / Python validada por testes"
+      ],
+      "key_files": [
+        "src/specify_cli/__init__.py",
+        "src/specify_cli/file_helper.py",
+        "src/specify_cli/integrations/base.py",
+        "src/specify_cli/presets/_resolver.py",
+        "src/specify_cli/workflows/engine.py",
+        "src/specify_cli/mcp_server/server.py",
+        "templates/commands/",
+        "design/shared.md"
+      ],
+      "security_controls": [
+        "FileHelper com dir_fd (POSIX) e handles nativos (Windows) prevenindo symlink traversal e TOCTOU",
+        "Verificação SHA-256 em tempo constante (hmac.compare_digest) e validação de redirects HTTPS (_download_security.py)",
+        "Trust explícito local para código executável externo (~/.specify/integration-trust.json)",
+        "Bloqueio estático de shell=True via Ruff (S602, S604, S605) + CodeQL + pip-audit"
+      ],
+      "agent_ux_patterns": [
+        "Contratos --json em scripts auxiliares e inventário explícito de MCP tools (available/unavailable/excluded)",
+        "Limite máximo de 3 marcadores [NEEDS CLARIFICATION] e modo converge estritamente append-only"
+      ],
+      "doc_path": "docs/repos/spec-kit.md",
+      "playbooks": [
+        "docs/playbooks/03-workflows-tdd-and-evals.md",
+        "docs/playbooks/02-security-and-appsec.md",
+        "docs/playbooks/01-agent-ux-and-mcp.md"
+      ]
+    },
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "source_relpath": "learning/superpowers",
+      "category": "Workflows, SDD & Meta-Skills",
+      "version": "7.0.2",
+      "stack": [
+        "JavaScript (ESM/CJS)",
+        "TypeScript",
+        "Node.js",
+        "Bash",
+        "Windows Batch",
+        "Python"
+      ],
+      "focus": "Sistema multi-harness zero-dependency com 15 skills composáveis impondo TDD estrito, brainstorming antes do código, execução por subagentes com circuit breaker e depuração de causa raiz.",
+      "architecture": "Núcleo plano em skills/*/SKILL.md acoplado a bootstrap poliglota (hooks/run-hook.cmd + hooks/session-start) e adaptadores para Claude, Codex, Cursor, OpenCode, Pi, Hermes e Gemini.",
+      "core_patterns": [
+        "Wrapper poliglota run-hook.cmd (Batch + Bash) e session-start zero-fork sem subshells $(...)",
+        "Orquestração Subagent-Driven Development com ledger resistente a compaction (.superpowers/sdd/<plan>/progress.md), reviewer duplo e circuit breaker após 5 rounds",
+        "Iron Laws verificáveis: TDD estrito (deletar código sem teste falhando primeiro) e Systematic Debugging (causa raiz antes de correção)",
+        "Meta-skill writing-skills aplicando RED-GREEN-REFACTOR à criação e pressão de prompts"
+      ],
+      "key_files": [
+        "skills/using-superpowers/SKILL.md",
+        "skills/subagent-driven-development/SKILL.md",
+        "skills/brainstorming/scripts/server.cjs",
+        "hooks/run-hook.cmd",
+        "hooks/session-start",
+        "scripts/lint-shell.sh",
+        "tests/skill-size/test-skill-size.sh"
+      ],
+      "security_controls": [
+        "Servidor visual RFC 6455 do zero (server.cjs) protegido por chave secreta de sessão (?key= em cookie) contra DNS rebinding",
+        "Auditoria e redação de privacidade na skill diagnóstica (scrub.md / scrub-audit.md)",
+        "Prevenção de re-injeção infinita em subagentes (CHILD_SESSION_CACHE_MAX = 512)"
+      ],
+      "agent_ux_patterns": [
+        "Teto rígido de 20.000 bytes por SKILL.md evitando truncamento após compaction",
+        "Passagem de artefatos por arquivos no workspace SDD em vez de colar diffs no prompt"
+      ],
+      "doc_path": "docs/repos/superpowers.md",
+      "playbooks": [
+        "docs/playbooks/03-workflows-tdd-and-evals.md",
+        "docs/playbooks/01-agent-ux-and-mcp.md"
+      ]
+    },
+    {
+      "id": "ui-ux-pro-max-skill",
+      "name": "UI-UX-Pro-Max-Skill",
+      "source_relpath": "learning/ui-ux-pro-max-skill",
+      "category": "UI/UX & Design Systems",
+      "version": "2.5.0",
+      "stack": [
+        "Python (stdlib)",
+        "TypeScript",
+        "Node.js",
+        "Bun",
+        "Next.js",
+        "React",
+        "Tailwind CSS",
+        "Playwright"
+      ],
+      "focus": "Motor determinístico de busca BM25 e geração de design systems baseado em 13 catálogos CSV e 23 stacks, com tokens W3C DTCG, avaliação NDCG@k/MRR e CLI multiplataforma.",
+      "architecture": "Fonte única de verdade em src/ui-ux-pro-max/ (CSVs + motor Python pure-stdlib) espelhada com SHA-256 check para a CLI TypeScript uipro (26 plataformas), além de galeria Next.js e stack de auditoria Playwright/MCP.",
+      "core_patterns": [
+        "Motor BM25 pure-stdlib (core.py) com abstenção por limiar, desempate determinístico e cache por (mtime_ns, size)",
+        "Gramática fechada sem eval() em reasoning_contract.py (ALLOWED_CONDITIONS, ACTION_PREFIXES)",
+        "Padrão hierárquico Master + Overrides persistindo MASTER.md, pages/<page>.md, tokens.json (W3C DTCG) e tokens.css",
+        "Avaliação quantitativa offline de relevância (ndcg_at_k, precision_at_k, reciprocal_rank) e integridade de CSVs (validate_data.py)"
+      ],
+      "key_files": [
+        "src/ui-ux-pro-max/scripts/search.py",
+        "src/ui-ux-pro-max/scripts/core.py",
+        "src/ui-ux-pro-max/scripts/design_system.py",
+        "src/ui-ux-pro-max/scripts/reasoning_contract.py",
+        "src/ui-ux-pro-max/scripts/validate_data.py",
+        "cli/scripts/sync-assets.mjs",
+        "scripts/evaluate-relevance.py"
+      ],
+      "security_controls": [
+        "Escrita atômica e concorrente segura via safe_slug(), NamedTemporaryFile + os.fsync() + os.replace()/os.link()",
+        "Escapamento HTML (_text, _attr), validação _SAFE_HEX, allowlist _css_font ([^\\w \\-]) contra quebra de </style> e whitelist _GOOGLE_FONTS_PREFIXES",
+        "execFileSync sem shell em update.ts/build.mjs e timeout de 15s com AbortController na API do GitHub"
+      ],
+      "agent_ux_patterns": [
+        "7 skills integradas instaladas atomicamente por templates declarativos para 26 plataformas",
+        "Zero chamadas de rede ou dependências PyPI em runtime no motor Python"
+      ],
+      "doc_path": "docs/repos/ui-ux-pro-max-skill.md",
+      "playbooks": [
+        "docs/playbooks/04-ui-design-systems.md",
+        "docs/playbooks/03-workflows-tdd-and-evals.md"
+      ]
+    },
+    {
+      "id": "ponytail",
+      "name": "Ponytail",
+      "source_relpath": "learning/ponytail",
+      "category": "Workflows, SDD & Meta-Skills",
+      "version": "5.3.3",
+      "stack": [
+        "JavaScript (Node.js 22+)",
+        "TypeScript / TSX",
+        "Python 3",
+        "Bash",
+        "PowerShell",
+        "Promptfoo"
+      ],
+      "focus": "Sistema anti-over-engineering ('lazy senior dev') com modos lite/full/ultra, hooks fail-open para 20+ agentes, telemetria local Band/Board e benchmarks agênticos adversariais.",
+      "architecture": "Núcleo portátil único (skills/ponytail/SKILL.md + AGENTS.md) sincronizado por scripts de invariância (check-rule-copies.js, check-versions.js) com hooks Node zero-dependency e módulo Band/Board no Claude Code.",
+      "core_patterns": [
+        "Single Source of Truth validada em CI entre AGENTS.md e 7 cópias específicas de host",
+        "Hooks estritamente fail-open com stdin timeout ref'd (Windows PowerShell deadlock) e writeSync síncrono (macOS pipe)",
+        "Preservação intencional de Prompt Cache nos adapters (sections.ponytail no Pi, hook context/compaction no OpenCode V2, detecção em api_content no Hermes)",
+        "Débito técnico rastreável por comentários shortcut: <limite>, <quando atualizar> e coleta via ponytail-debt"
+      ],
+      "key_files": [
+        "skills/ponytail/SKILL.md",
+        "hooks/ponytail-config.js",
+        "hooks/ponytail-runtime.js",
+        "hooks/ponytail-instructions.js",
+        "hooks/band/board.ts",
+        "scripts/check-rule-copies.js",
+        "benchmarks/agentic/run.py"
+      ],
+      "security_controls": [
+        "Execução de regex fornecida pelo usuário em sandbox vm.runInNewContext(..., { timeout: 100 }) contra ReDoS",
+        "Allowlist isShellSafe antes de interpolar caminhos em hooks e chmod 0o644 + renameSync atômico",
+        "Escape \\u003c em script JSON e uso de textContent contra XSS no board.ts; webhooks restritos a HTTPS (exceto loopback)"
+      ],
+      "agent_ux_patterns": [
+        "Estado isolado por projeto via SHA-256 do caminho (ponytail-modes/<sha256>)",
+        "Mapa estrutural leve (ponytail-map.js, budget 3s / 2000 chars) e benchmarks adversariais SQLi/traversal/DoS"
+      ],
+      "doc_path": "docs/repos/ponytail.md",
+      "playbooks": [
+        "docs/playbooks/03-workflows-tdd-and-evals.md",
+        "docs/playbooks/02-security-and-appsec.md",
+        "docs/playbooks/01-agent-ux-and-mcp.md"
+      ]
+    },
+    {
+      "id": "strix",
+      "name": "Strix",
+      "source_relpath": "learning/strix",
+      "category": "Segurança & Plataforma Full-Stack",
+      "version": "1.8.0",
+      "stack": [
+        "Python 3.12+",
+        "Go 1.24 (Bubble Tea)",
+        "React 19",
+        "Docker (Kali Rolling)",
+        "Caido SDK",
+        "OpenAI Agents SDK",
+        "LiteLLM"
+      ],
+      "focus": "Plataforma autônoma de pentest multi-agente em sandbox Kali + proxy Caido, com guardrails de aprovação, scoring CVSS 3.1, deduplicação e saída SARIF 2.1.0 + STRIDE.",
+      "architecture": "Orquestrador Python assíncrono (AgentCoordinator + SandboxAgent sobre SQLiteSession), runtime Docker plugável com sidecar proxy Caido na porta 48080, TUI sidecar em Go e viewer SPA React.",
+      "core_patterns": [
+        "ActionApprovalGuard classificando ações potencialmente destrutivas (exec_command, call_mcp, repeat_request) com registry test_objects",
+        "Lifecycle enforcement garantindo saída estruturada (finish_scan/agent_finish) em vez de encerramento em texto livre",
+        "Spill automático de outputs longos (/workspace/.strix-outputs/) e compactação preservando pares tool-call/tool-result",
+        "Prefix caching com ordem fixa de skills e <cache_point> antes de scope.jinja"
+      ],
+      "key_files": [
+        "strix/core/runner.py",
+        "strix/core/agents.py",
+        "strix/core/action_approvals.py",
+        "strix/runtime/caido_bootstrap.py",
+        "strix/report/sarif.py",
+        "containers/Dockerfile",
+        "strix/interface/tui/cmd/strix-tui/"
+      ],
+      "security_controls": [
+        "Sandbox isolado em container Kali com proxy Caido MITM e validação _verify_http_exchange_ids antes de reportar achados",
+        "Tipagem estrita dupla (mypy strict + pyright strict) + ruff regras S + bandit + exclude-newer = '5 days' no uv",
+        "Validação estrita de _extra_file_rel_path(), extração tar --no-same-owner e filtragem secret_files.py",
+        "Saída SARIF 2.1.0 mapeando CWE->STRIDE e exit code 2 em CI por limiar --fail-on"
+      ],
+      "agent_ux_patterns": [
+        "29 playbooks internos por classe de vulnerabilidade carregados sob demanda (load_skill) e 9 skills externas",
+        "Retomada determinística de sessão (--resume) com agents.json e SQLite agents.db"
+      ],
+      "doc_path": "docs/repos/strix.md",
+      "playbooks": [
+        "docs/playbooks/02-security-and-appsec.md",
+        "docs/playbooks/03-workflows-tdd-and-evals.md"
+      ]
+    },
+    {
+      "id": "skills",
+      "name": "Mobbin Skills",
+      "source_relpath": "learning/skills",
+      "category": "UI/UX & Design Systems",
+      "version": "1.5.0",
+      "stack": [
+        "Markdown (Agent Skills)",
+        "MCP (Streamable HTTP)",
+        "HTML5",
+        "CSS3 (subgrid)",
+        "Vanilla JS",
+        "Python 3 (stdlib)"
+      ],
+      "focus": "Pacote oficial de skills da Mobbin com zero dependências externas conectando agentes ao MCP Streamable HTTP com OAuth para redesign baseado em evidências reais de produtos.",
+      "architecture": "4 skills modulares (best-practices, plain-writing, search, redesign-screen) distribuídas para 8+ hosts sem backend local, somadas a templates HTML orientados a dados (#board-data) e utilitário Python stdlib.",
+      "core_patterns": [
+        "Progressive Disclosure explícito em tabela de etapas indicando quando ler cada referência integralmente",
+        "Separação estrita Dados vs Apresentação ('a run writes data, not CSS') em board.html, variations.html e reference-board.html",
+        "Rastreabilidade factual diferenciando precedente (>=2 produtos), exemplo (1 produto) e opinião explícita, com seção Degraded.",
+        "Sub-skill editorial plain-writing removendo vícios de texto de IA preservando caminhos e links intactos"
+      ],
+      "key_files": [
+        "plugin.json",
+        "mcp.json",
+        "server.json",
+        "skills/best-practices/SKILL.md",
+        "skills/plain-writing/SKILL.md",
+        "skills/search/SKILL.md",
+        "skills/redesign-screen/SKILL.md",
+        "skills/redesign-screen/scripts/embed-images.py",
+        "skills/redesign-screen/assets/board.html",
+        "skills/redesign-screen/assets/chrome/ios.css"
+      ],
+      "security_controls": [
+        "Zero credenciais ou backend local; OAuth exclusivamente via navegador no endpoint https://api.mobbin.com/mcp",
+        "embed-images.py escapa </ como <\\/ em JSON embutido (</script> XSS) e valida arquivos antes de gravar",
+        "Edição isolada entre <!-- region:start --> e <!-- region:end --> em mockups Explore mode"
+      ],
+      "agent_ux_patterns": [
+        "Degradação graciosa entre ferramentas interativas de pergunta (AskUserQuestion) e fallback textual",
+        "Boards autocontidos gerados com embed-images.py (Base64 data: URIs idempotentes)"
+      ],
+      "doc_path": "docs/repos/skills.md",
+      "playbooks": [
+        "docs/playbooks/04-ui-design-systems.md",
+        "docs/playbooks/01-agent-ux-and-mcp.md"
+      ]
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "source_relpath": "learning/supabase",
+      "category": "Segurança & Plataforma Full-Stack",
+      "version": "monorepo-2026",
+      "stack": [
+        "TypeScript",
+        "pnpm 12",
+        "Turborepo",
+        "TanStack Start",
+        "React 19",
+        "Next.js 16",
+        "Astro 7",
+        "Postgres 17",
+        "Envoy",
+        "Playwright"
+      ],
+      "focus": "Monorepo full-stack em larga escala reunindo Studio (TanStack Start/Vite/Nitro), múltiplos apps web, pacotes tipados OpenAPI/SQL seguro, 22 skills de agentes e stack Docker/Envoy.",
+      "architecture": "Monorepo pnpm + Turborepo com apps/*, packages/*, blocks/vue, e2e/* e stack Docker self-hosted roteada por Envoy L7 gateway, governada por ratchets ESLint, knip, oxfmt e 22 skills em .agents/skills/.",
+      "core_patterns": [
+        "Branded Types SQL em packages/pg-meta (SafeSqlFragment, WriteSqlFragment, UntrustedSqlFragment com promoção explícita via acceptUntrustedSql())",
+        "Contrato OpenAPI end-to-end (packages/api-types + createClient<paths> em apps/studio/data/fetchers.ts)",
+        "Detecção de ciclos de chunks em build via algoritmo de Tarjan (assertNoChunkCycles em apps/studio/vite.config.ts)",
+        "Governança anti-regressão com lint:ratchet, knip, oxfmt, maybe-turbo e hooks impedindo edição direta de arquivos gerados"
+      ],
+      "key_files": [
+        "pnpm-workspace.yaml",
+        "turbo.jsonc",
+        "apps/studio/start.ts",
+        "apps/studio/vite.config.ts",
+        "apps/studio/lib/api/apiWrapper.ts",
+        "packages/pg-meta/src/pg-format/index.ts",
+        "docker/docker-compose.yml",
+        "docker/volumes/api/envoy/lds.template.yaml",
+        ".agents/skills/"
+      ],
+      "security_controls": [
+        "Middlewares TanStack Start: crossOriginGuard (CSRF self-hosted), platformApiGuard e withAuth JWT em createApiHandlers",
+        "Prevenção de SQL injection gerado por IA/URL via UntrustedSqlFragment e análise AST com libpg-query",
+        "Supply-chain defense: catalog: centralizado, blockExoticSubdeps: true e minimumReleaseAge: 4320",
+        "Gateway Envoy com regras RBAC DENY por padrão em /mcp e criptografia PG_META_CRYPTO_KEY em headers internos"
+      ],
+      "agent_ux_patterns": [
+        "22 skills versionadas por domínio em .agents/skills/ com PostToolUse hook format_and_lint.sh",
+        "Separação clara entre testes Vitest node, jsdom e jsdom-platform além de @axe-core/playwright"
+      ],
+      "doc_path": "docs/repos/supabase.md",
+      "playbooks": [
+        "docs/playbooks/02-security-and-appsec.md",
+        "docs/playbooks/04-ui-design-systems.md",
+        "docs/playbooks/03-workflows-tdd-and-evals.md"
+      ]
+    }
+  ]
+}
