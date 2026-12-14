@@ -6,14 +6,14 @@
 
 ## 1. Visão Geral e Arquitetura
 
-O monorepo `supabase` orquestra em escala industrial o dashboard `Studio` (migrado para TanStack Start + Vite + Nitro + React 19), sites institucionais/documentação/design system (Next.js 16 / Astro 7 / React Router 7), pacotes internos tipados, stack self-hosted em Docker + **Envoy** e **22 skills versionadas para agentes**.
+O monorepo `supabase` orquestra em escala industrial o dashboard `Studio` (migrado para TanStack Start + Vite + Nitro + React 19), sites institucionais/documentação/design system (Next.js 16 / Astro 7 / React Router 7), pacotes internos tipados, stack self-hosted em Docker + **Envoy** e **23 skills versionadas para agentes**.
 
 Estrutura observada (`pnpm 12.21` + `Turborepo 2.11.10`, Node 26):
 - `apps/`: `studio` (BFF/Dashboard), `docs`, `www` (proxy/zone router multi-zona em `lib/rewrites.js`), `design-system`, `ui-library`, `lite-studio`, `kb`, `learn`.
 - `packages/`: `ui` (shadcn + Radix + Base UI), `ui-patterns` (subpath exports), `common`, `api-types` (OpenAPI), `pg-meta` (construtores SQL seguros), `shared-data`, `ai-commands`, `eslint-config-supabase`, `maybe-turbo`, `generator`.
 - `blocks/vue/` e `e2e/` (`studio`, `docs`, `www`, `kb`, `shared` com `@axe-core/playwright`).
 - `docker/`: Compose completo com `postgres:17.6`, `envoyproxy/envoy:v1.39.6` (gateway padrão L7 roteando `/auth/v1`, `/rest/v1`, `/graphql/v1`, `/realtime/v1`, `/storage/v1`, `/functions/v1`, `/pg`, `/`), `gotrue`, `postgrest`, `realtime`, `storage-api`, `edge-runtime`, `supavisor`, `logflare`/`vector`.
-- `.agents/skills/` (22 skills espelhadas em `.claude/skills`), `.agents/hooks.json` e `.mcp.json` (`https://mcp.supabase.com/mcp`).
+- `.agents/skills/` (23 skills espelhadas em `.claude/skills`), `.agents/hooks.json` e `.mcp.json` (`https://mcp.supabase.com/mcp`).
 
 ## 2. Tecnologias, Frameworks e Ferramentas
 
@@ -23,10 +23,9 @@ Estrutura observada (`pnpm 12.21` + `Turborepo 2.11.10`, Node 26):
 
 ## 3. Padrões de Projeto e Fluxo Operacional
 
-1. **Contratos Tipados & Detecção de Ciclos no Build:**
-   - Frontend consome `apps/studio/data/fetchers.ts` via `createClient<paths>` (`openapi-fetch`) tipado por `packages/api-types`.
-   - `apps/studio/vite.config.ts` injeta o plugin `assertNoChunkCycles()` aplicando algoritmo de Tarjan durante `generateBundle` para impedir regressões circulares de bundling.
-   - Regra de modularidade proíbe *barrel files* novos no Studio (`eslint-plugin-barrel-files`).
+1. **Contratos Tipados, Onboarding Agent-First & Detecção de Ciclos no Build:**
+   - Frontend consome `apps/studio/data/fetchers.ts` via `createClient<paths>` (`openapi-fetch`) tipado por `packages/api-types`; a Home do projeto oferece experiência agent-first compartilhada por `packages/common/agent-setup-prompt.ts` (`AGENT_SETUP_COMMANDS`).
+   - `packages/ui-patterns/src/CodeBlock/CodeBlock.tsx` importa linguagens do build ESM de `react-syntax-highlighter` para evitar quebra de interop CJS/ESM no Rolldown em produção; `apps/studio/vite.config.ts` injeta `assertNoChunkCycles()` (Tarjan) no `generateBundle` e o Studio proíbe novos *barrel files*.
 2. **Paridade Platform vs. Self-Hosted Transparente:**
    - Em modo self-hosted (`IS_PLATFORM=false`), `API_URL` aponta para `/api` dentro do próprio servidor Nitro/TanStack Start do Studio (`apps/studio/lib/api/self-hosted/`), permitindo que a UI reutilize os mesmos hooks React Query.
 3. **Governança Contínua para Humanos e Agentes:**
@@ -36,7 +35,7 @@ Estrutura observada (`pnpm 12.21` + `Turborepo 2.11.10`, Node 26):
 
 - **SQL Seguro por Branded Types (`packages/pg-meta/src/pg-format/index.ts`):** distingue `SafeSqlFragment`, `WriteSqlFragment` e `UntrustedSqlFragment` (exigindo promoção explícita via `acceptUntrustedSql()` em fluxos iniciados pelo usuário) além de parsing WASM `libpg-query`.
 - **Middlewares & API Wrapper (`apps/studio/start.ts`, `apiWrapper.ts`):** `createApiHandlers` encapsula `withAuth` JWT, parsing JSON seguro (`400`) e HTTP `405 Allow`; `platformApiGuard` e `crossOriginGuard` protegem contra rotas indevidas e CSRF em self-hosted.
-- **Gateway & Criptografia Interna:** Envoy impõe RBAC `DENY` por padrão para `/mcp`, e o BFF encripta strings de conexão Postgres com `PG_META_CRYPTO_KEY` no header `x-connection-encrypted`.
+- **Gateway, Self-Hosted & Criptografia Interna:** Envoy impõe RBAC `DENY` por padrão para `/mcp`; `docker/update.sh`, `setup.sh` e `reset.sh` fixam SHA exato em snapshots completos, alertam sobre variáveis `.env` inválidas antes de atualizar e desligam *phone sign-up* por padrão; o BFF encripta strings Postgres com `PG_META_CRYPTO_KEY` em `x-connection-encrypted`.
 - **Cadeia de Suprimentos:** `minimumReleaseAge: 4320` (72h) + `blockExoticSubdeps: true` + `only-allow pnpm`.
 
 ## 5. Lições Reaproveitáveis

@@ -6,12 +6,12 @@
 
 ## 1. Visão Geral e Arquitetura
 
-O `Spec-Kit` (`specify-cli` v`1.4.9.dev0`) é a plataforma oficial de **Spec-Driven Development (SDD)** da GitHub, combinando uma CLI Python altamente modular, servidor MCP local, 43 integrações nativas de agentes e um motor de workflows multi-etapas com linguagem de expressões própria.
+O `Spec-Kit` (`specify-cli` v`1.5.1.dev0`) é a plataforma oficial de **Spec-Driven Development (SDD)** da GitHub, combinando uma CLI Python altamente modular, servidor MCP local, 43 integrações nativas de agentes e um motor de workflows multi-etapas com linguagem de expressões própria.
 
 Estrutura observada:
 - `src/specify_cli/`: núcleo da CLI (`__init__.py` com `app = typer.Typer(...)`, `command_init.py`, `file_helper.py`, `shared_infra.py`, `catalogs.py`), `integrations/` (**43 integrações**), `extensions/`, `presets/` (`PresetResolver`), `bundles/`, `workflows/` (motor + **14 step types** + `expressions/` com **Lark** + `overlay/`), `mcp_server/` (`create_server()`, `run_stdio_server()`), `authentication/` (`AUTH_REGISTRY`), `artifacts/` e `events/`.
 - `templates/` e `templates/commands/`: 9 comandos agnósticos (`constitution`, `specify`, `clarify`, `plan`, `tasks`, `checklist`, `analyze`, `implement`, `converge`).
-- `scripts/{bash,powershell,python}/`: paridade tripla entre Bash 3.2 (macOS), Windows PowerShell 5.1 e Python.
+- `scripts/{bash,powershell,python}/`: paridade tripla entre Bash 3.2 (macOS), PowerShell 7 (`pwsh`, depreciando Windows PowerShell 5.1) e Python, preservando prioridade de registry layer no Windows e suporte `uvx` em caches realocados.
 - `design/`: arquitetura normativa (`shared.md`, `cli.md`, `mcp.md`, `file-helper.md`, `catalogs.md`, etc.).
 - `.specify/`: dogfooding do próprio Spec-Kit dentro do repositório (`constitution.md`).
 
@@ -35,11 +35,11 @@ Estrutura observada:
 
 ## 4. Controles de Segurança
 
-- **`FileHelper` Anti-TOCTOU e Anti-Symlink (`file_helper.py` / `_file_handles.py`):** usa descritores `dir_fd` no POSIX e handles nativos no Windows para confinar operações de escrita/leitura ao projeto; metadata crítica (`.specify/integration.json`, `init-options.json`) nega symlinks sempre.
+- **`FileHelper` Anti-TOCTOU e Anti-Symlink (`file_helper.py` / `_file_handles.py`):** usa descritores `dir_fd` no POSIX e parent-relative handles no Windows para confinar operações de leitura/escrita; agora expõe `stat()`, `open_rewrite()` e `rewrite_descriptor()` com `_full_fsync` (`F_FULLFSYNC` no macOS) para reescrita segura por descritor já ancorado. Metadata crítica (`.specify/integration.json`, `init-options.json`) nega symlinks sempre.
 - **Integridade & Rede (`_download_security.py`, `shared_infra.py`):** verificação SHA-256 com `hmac.compare_digest`, política HTTPS estrita inspecionando cada redirecionamento, lock exclusivo `_exclusive_project_lock` e trust explícito em `~/.specify/integration-trust.json`.
 - **Execução Segura de Processos:** regras Ruff `S602`/`S604`/`S605` proíbem `shell=True` em todo o código Python.
 
 ## 5. Lições Reaproveitáveis
 
 - Confinar manipulações de arquivo via `dir_fd` e manter manifestos de ownership (`whole`/`partial`/`shared`) previne sobrescrita acidental de customizações do usuário.
-- Manter paridade testada em CI entre Bash 3.2, PowerShell 5.1 e Python garante portabilidade real em times mistos.
+- Manter paridade testada em CI entre Bash 3.2, PowerShell 7 (`pwsh`) e Python garante portabilidade real em times mistos.

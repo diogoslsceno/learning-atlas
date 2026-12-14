@@ -1,6 +1,6 @@
 # Context7
 
-- **Origem estudada:** `learning/context7` (`packages/mcp` v`4.9.6`)
+- **Origem estudada:** `learning/context7` (`packages/mcp` v`4.9.9`, `packages/cli` `ctx7` v`0.13.3`)
 - **Categoria:** Agentes, MCP & CLI Toolkits
 - **Playbooks relacionados:** [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md)
 
@@ -10,7 +10,7 @@ O `Context7` (`@upstash/context7`) é uma plataforma de entrega de documentaçã
 
 Estrutura do workspace `pnpm`:
 - `packages/mcp/`: servidor MCP HTTP sobre Express (`McpServer` stateless com `AsyncLocalStorage`).
-- `packages/cli/`: instalador e gerenciador CLI de configurações para clientes agênticos.
+- `packages/cli/`: instalador, leitor de documentação e comando experimental `ctx7 diff` para clientes agênticos.
 - `packages/sdk/` e `packages/tools-ai-sdk/`: SDKs TypeScript e adaptadores para Vercel AI SDK.
 - `packages/admin-mcp/`: MCP administrativo com proteções criptográficas adicionais.
 - `packages/opencode/`, `packages/pi/` e plugins nativos: distribuição integrada para mais de **10 agentes**.
@@ -27,17 +27,17 @@ Estrutura do workspace `pnpm`:
    - Instancia `McpServer` por requisição mantendo contexto isolado em `AsyncLocalStorage`, evitando vazamento de estado entre usuários concorrentes e usando `filterBatchSelfCancellations` no fluxo em lote.
 2. **Coerção Defensiva de Argumentos LLM (`z.preprocess`):**
    - `aliasArgs`, `clampNumbers` e `queryAsPattern` absorvem variações comuns de chamadas de ferramentas feitas por diferentes modelos sem quebrar validação estrita.
-3. **Visibilidade Explícita, Telemetria de Skills & Experimentos A/B:**
-   - Ferramentas diferenciam quem vê cada dado via `visibility: ["app"] | ["model"]`; `skills.ts` mantém cache LRU indexado por SHA-256 e `team-skills-usage.ts` contabiliza carregamento ao ler `SKILL.md`.
-   - `instructions-experiment.ts` e `server-instructions.ts` permitem testar variações diretivas nas instruções MCP e descrições de ferramentas (*when to call*).
-4. **Resiliência HTTP:**
-   - `HttpClient` compõe múltiplos `AbortSignal` para timeouts/cancelamentos e aplica retentativas apenas em operações idempotentes.
+3. **Visibilidade Explícita, Comparação de Versões, Telemetria & Experimentos A/B:**
+   - Ferramentas diferenciam quem vê cada dado via `visibility: ["app"] | ["model"]`; `diff-code` (`DIFF_CODE_TOOL`) compara implementações entre versões e ativa automaticamente ferramentas de leitura de código; `skills.ts` mantém cache LRU indexado por SHA-256 e `team-skills-usage.ts` contabiliza carregamento ao ler `SKILL.md`.
+   - O cliente MCP propaga o identificador de conversa (`conversation ID`) à API Context7 (documentado na página de privacidade), enquanto `instructions-experiment.ts` e `server-instructions.ts` permitem testar variações diretivas (*when to call*).
+4. **Resiliência HTTP e Orientações de Indexação:**
+   - `HttpClient` compõe múltiplos `AbortSignal` para timeouts/cancelamentos e aplica retentativas apenas em operações idempotentes; durante indexações em andamento (HTTP 202), `indexingAnswer` informa limites concretos de espera (`Retry-After` / `retryMinutes`) para evitar chamadas prematuras contra a cota.
 
 ## 4. Controles de Segurança
 
 - **Mitigação de Prompt Injection Indireta:** conteúdos externos são encapsulados entre marcadores imprevisíveis `<untrusted-data-${randomUUID()}>` após remoção de sequências de escape de terminal via `stripVTControlCharacters`.
 - **Criptografia Autenticada & OAuth Multi-Emissor:** asserções MCP são seladas com `aes-256-gcm` (`sealMcpAssertion`), e tokens passam por verificação JWT/JWKS multi-emissor via `jose` com suporte a **RFC 9728**.
-- **Higiene de Cadeia de Suprimentos:** workspace exige janela de maturação mínima de pacotes (`minimumReleaseAge: 10080`, equivalente a 7 dias).
+- **Higiene de Cadeia de Suprimentos:** workspace exige janela de maturação mínima de pacotes (`minimumReleaseAge: 10080`, equivalente a 7 dias), e os workflows `.github/workflows/release.yml` e `canary-release.yml` isolam `NPM_TOKEN` apenas na etapa de publicação — fora dos passos de instalação e build.
 
 ## 5. Lições Reaproveitáveis
 

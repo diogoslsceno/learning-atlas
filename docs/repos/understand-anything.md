@@ -1,6 +1,6 @@
 # Understand-Anything
 
-- **Origem estudada:** `learning/Understand-Anything` (v`2.9.8`)
+- **Origem estudada:** `learning/Understand-Anything` (v`2.9.9`)
 - **Categoria:** Agentes, MCP & CLI Toolkits
 - **Playbooks relacionados:** [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md)
 
@@ -25,8 +25,9 @@ Estrutura principal observada no monorepo `pnpm`:
 
 ## 3. Padrões de Projeto e Fluxo Operacional
 
-1. **Validação e Auto-Reparo de Grafos (`Zod`):**
+1. **Validação e Auto-Reparo de Grafos (`Zod`) e Parsing Figma:**
    - Saídas de análise passam por `KnowledgeGraphSchema`, `validateGraph`, `sanitizeGraph`, `autoFixGraph` e mapeamentos `*Aliases` para corrigir inconsistências estruturais antes de persistir ou renderizar.
+   - Em análises Figma (`parse-document.ts`), nós `GROUP` de topo passam a ser achatados de forma equivalente a `SECTION` para garantir visitação de telas aninhadas.
 2. **Incrementalismo Orientado por SHA (`.ua/`):**
    - `prepare-incremental.mjs` e `classifyUpdate` avaliam fingerprints SHA das alterações no workspace e classificam o custo da atualização em quatro regimes: `SKIP`, `PARTIAL`, `ARCHITECTURE` ou `FULL`.
 3. **Busca Híbrida e Agrupamento Estrutural:**
@@ -34,7 +35,7 @@ Estrutura principal observada no monorepo `pnpm`:
 
 ## 4. Controles de Segurança
 
-- **Superfície Local Isolada:** o servidor do `viewer/` realiza bind estrito em `127.0.0.1` e exige token de acesso efêmero (`ACCESS_TOKEN` gerado via `crypto.randomBytes(16)`).
+- **Superfície Local Isolada & Acessibilidade:** o servidor do `viewer/` realiza bind estrito em `127.0.0.1` e exige token de acesso efêmero (`ACCESS_TOKEN` gerado via `crypto.randomBytes(16)`); os presets de tema do `dashboard/` validam contraste de texto via testes automatizados (`themeContrast.test.ts`).
 - **Sanitização e Limites de Leitura:** caminhos passam por `sanitiseFilePaths` para bloquear traversal, com teto explícito `MAX_SOURCE_FILE_BYTES = 1 MB` por arquivo fonte inspecionado.
 
 ## 5. Lições Reaproveitáveis

@@ -6,7 +6,7 @@
 
 ## 1. Visão Geral e Arquitetura
 
-O `Superpowers` (v`7.0.2`, runtime **zero-dependency** por design em `AGENTS.md`) é um sistema multi-harness contendo **15 skills composáveis** que impõem disciplina estrita de engenharia — brainstorming antes de código, planos em passos TDD, execução isolada por subagentes, debug por causa raiz e verificação empírica obrigatória.
+O `Superpowers` (v`7.1.0`, runtime **zero-dependency** por design em `AGENTS.md`) é um sistema multi-harness contendo **15 skills composáveis** que impõem disciplina estrita de engenharia — brainstorming adaptativo antes do código, planos em passos TDD, execução isolada por subagentes, debug por causa raiz e verificação empírica obrigatória.
 
 Estrutura observada:
 - `skills/`: 15 diretórios planos (`brainstorming`, `subagent-driven-development`, `executing-plans`, `test-driven-development`, `systematic-debugging`, `writing-plans`, `writing-skills`, `using-git-worktrees`, `finishing-a-development-branch`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `dispatching-parallel-agents`, `using-superpowers`, `diagnosing-superpowers`).
@@ -29,17 +29,16 @@ Estrutura observada:
 2. **Resiliência a Context Compaction:**
    - `tests/skill-size/test-skill-size.sh` bloqueia qualquer `SKILL.md >= 20000` bytes.
    - `subagent-driven-development` grava briefs, relatórios, diffs (`review-package`) e ledger `progress.md` em `.superpowers/sdd/<plan-basename>/` em vez de inflar o prompt com texto.
-3. **Ciclo de Vida com Gates e Circuit Breaker:**
-   - `brainstorming` impõe `<HARD-GATE>` até aprovação do design e validação por `builder-check-prompt.md`.
+3. **Ciclo de Vida com Brainstorming Adaptativo, Gates e Circuit Breaker:**
+   - `brainstorming` aplica `<HARD-GATE>` e adaptação ao escopo: reduz perguntas redundantes quando o objetivo já está claro, permite aprovação direta em 1 mensagem para correções pequenas e usa visualização acessível por teclado.
    - `subagent-driven-development` executa duas revisões por tarefa (**Spec Compliance** e **Code Quality**) e após 5 rodadas no `fix-loop.md` aciona um *breaker* exigindo adjudicação registrada como `Ruling:` no ledger.
    - `test-driven-development` e `systematic-debugging` aplicam *Iron Laws* (deletar código escrito antes do teste; proibir correções sem causa raiz em 4 fases).
-   - `writing-skills` aplica TDD à criação de prompts com cenários de pressão.
+   - `writing-skills` aplica TDD à criação de prompts com cenários de pressão, enquanto `diagnosing-superpowers` audita e redige PII/segredos (`scrub.md` / `scrub-audit.md`).
 
 ## 4. Controles de Segurança
 
-- **Visual Companion Autenticado:** `skills/brainstorming/scripts/server.cjs` protege conexões locais com chave secreta de sessão (`?key=` espelhada em cookie) mitigando DNS rebinding.
-- **Privacidade Forense (`diagnosing-superpowers`):** audita e redige segredos/PII de transcrições de sessão via `scrub.md` e `scrub-audit.md`.
-- **Segurança de Worktrees & Shell:** `finishing-a-development-branch` exige digitação literal `discard` para descarte e nunca executa remoção forçada com arquivos não rastreados; scripts usam invocação explícita `"${BASH:-bash}"`.
+- **Visual Companion & Subshells:** `skills/brainstorming/scripts/server.cjs` protege conexões locais com chave secreta de sessão (`?key=` espelhada em cookie) contra DNS rebinding, suporta seleção por teclado/leitores de tela e exige valor explícito em flags como `--project-dir`.
+- **Segurança de Worktrees, Specs & Shell:** `brainstorming` commita explicitamente apenas o arquivo de spec (preservando demais alterações em *staging*); `using-git-worktrees` valida commits locais e detecta `poetry.lock`/`pyproject.toml`; `finishing-a-development-branch` cria branch a partir de `main` e exige confirmação explícita antes de remover worktrees com arquivos não rastreados ou descarte (`discard`).
 
 ## 5. Lições Reaproveitáveis
 

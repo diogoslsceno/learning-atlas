@@ -34,7 +34,7 @@ Repositório técnico consolidado que compacta, indexa e operacionaliza o estudo
 | **UI-UX-Pro-Max-Skill** | UI/UX & Design Systems | Motor BM25 stdlib em 13 CSVs + 23 stacks e tokens W3C DTCG | [ui-ux-pro-max-skill.md](docs/repos/ui-ux-pro-max-skill.md) |
 | **Mobbin Skills** | UI/UX & Design Systems | Redesign guiado por evidências reais via MCP Streamable HTTP e `#board-data` | [skills.md](docs/repos/skills.md) |
 | **Strix** | Segurança & Plataforma Full-Stack | Pentest multi-agente autônomo em Kali + Caido proxy + SARIF/STRIDE | [strix.md](docs/repos/strix.md) |
-| **Supabase** | Segurança & Plataforma Full-Stack | Monorepo Studio (TanStack/Next), `SafeSqlFragment`, Envoy gateway e 22 skills | [supabase.md](docs/repos/supabase.md) |
+| **Supabase** | Segurança & Plataforma Full-Stack | Monorepo Studio (TanStack/Next), `SafeSqlFragment`, Envoy gateway e 23 skills | [supabase.md](docs/repos/supabase.md) |
 
 ---
 

@@ -6,11 +6,11 @@
 
 ## 1. Visão Geral e Arquitetura
 
-O `Ponytail` (v`5.3.3`) implementa a filosofia "lazy senior dev" — combater over-engineering, abstrações especulativas e verbosidade excessiva em agentes de código — por meio de um núcleo portátil com **zero dependências runtime no `package.json`** e suporte a **mais de 20 hosts**.
+O `Ponytail` (v`5.4.0`) implementa a filosofia "lazy senior dev" — combater over-engineering, abstrações especulativas e verbosidade excessiva em agentes de código — por meio de um núcleo portátil com **zero dependências runtime no `package.json`** e suporte a **mais de 20 hosts**.
 
 Estrutura observada:
-- `skills/`: `ponytail/SKILL.md` (níveis `lite`, `full`, `ultra`) além de `ponytail-review`, `ponytail-audit`, `ponytail-debt` (coleta comentários `shortcut:`), `ponytail-gain` e `ponytail-help`, mais `AGENTS.md`.
-- `hooks/`: runtime Node.js (`ponytail-config.js`, `ponytail-instructions.js`, `ponytail-runtime.js`, `ponytail-activate.js`, `ponytail-mode-tracker.js`, `ponytail-subagent.js`, `ponytail-map.js`, `ponytail-band-import.js`) e `hooks/band/` (`register.tsx`, `metrics.ts`, `board.ts`).
+- `skills/`: `ponytail/SKILL.md` (níveis `lite`, `full`, `ultra`), `ponytail-task-to-pr` (fluxo end-to-end da tarefa/issue/PR aberto até PR revisado), `ponytail-review`, `ponytail-audit`, `ponytail-debt` (coleta comentários `shortcut:`), `ponytail-gain` e `ponytail-help`, mais `AGENTS.md`.
+- `hooks/`: runtime Node.js (`ponytail-config.js`, `ponytail-instructions.js`, `ponytail-runtime.js`, `ponytail-activate.js`, `ponytail-mode-tracker.js`, `ponytail-subagent.js`, `ponytail-map.js`, `ponytail-band-import.js`) e `hooks/band/` (`register.tsx`, `metrics.ts`, `board.ts`, `threads.js`, `navigation.mjs`, `rows.mjs`, `ledger.js`).
 - Adaptadores nativos para Claude Code, Codex, Copilot, OpenCode/Kilo, Pi (`pi-extension/`), Hermes (`__init__.py`), Gemini/Qwen (`commands/*.toml`), Cursor (`.cursor/rules/ponytail.mdc`), Windsurf, Cline, Kiro e OpenClaw (`.openclaw/skills/`).
 - `scripts/`: verificadores CI (`check-rule-copies.js`, `check-versions.js`, `cursor-hooks.js`, `build-openclaw-skills.js`).
 - `benchmarks/`: suíte single-shot (Promptfoo) e agêntica multi-arquivo (`benchmarks/agentic/run.py`, `judge.py`, `tasks.py`, `complete.py`).
@@ -31,14 +31,15 @@ Estrutura observada:
 3. **Preservação Explícita de Prompt Cache e Estado Isolado:**
    - Injeta instruções em canais que mantêm prefixo cacheável (`sections.ponytail` no Pi, hook `context`/`compaction` no OpenCode V2, detecção de `api_content` no Hermes).
    - Isola estado por hash SHA-256 do caminho do projeto (`ponytail-modes/<sha256>`).
-4. **Telemetria Local & Benchmarks Adversariais:**
-   - `ponytail-band-import.js` faz streaming de JSONLs >500 MB em chunks de 1 MB (`StringDecoder`); `benchmarks/agentic/` mede over-engineering, corretude e segurança adversarial (SQLi, traversal, HMAC, rate-limit DoS).
+4. **Telemetria Local, Board por Thread & Benchmarks Adversariais:**
+   - `ponytail-band-import.js` faz streaming de JSONLs >500 MB em chunks de 1 MB (`StringDecoder`), deduplica cópias de forks/worktrees em uma mesma sessão, serializa escritores concorrentes no ledger e agrupa atividade do Board por chat/runs relacionados na barra lateral (`threads.js`, `navigation.mjs`, `rows.mjs`).
+   - `benchmarks/agentic/` mede over-engineering, corretude e segurança adversarial (SQLi, traversal, HMAC, rate-limit DoS).
 
 ## 4. Controles de Segurança
 
 - **Anti-ReDoS com Sandbox VM:** regex de usuário em `PONYTAIL_SUBAGENT_MATCHER` roda dentro de `vm.runInNewContext('re.test(s)', ..., { timeout: 100 })` com fallback fail-open.
 - **Anti-Command Injection & Escrita Atômica:** `isShellSafe` valida caminhos antes de interpolação; scripts copiados recebem escrita temporária + `chmod 0o644` + `renameSync`.
-- **Anti-XSS & Transporte Seguro:** `board.ts` escapa `<` como `\u003c` em JSON embutido e usa `textContent`; `webhookRequest` exige `https:` (liberando `http:` apenas em loopback).
+- **Anti-XSS, Privacidade de Webhook & Transporte Seguro:** `board.ts` escapa `<` como `\u003c` em JSON embutido e usa `textContent`; `webhookRequest` exige `https:` (liberando `http:` apenas em loopback) e mantém nomes de tarefas em webhooks estritamente *opt-in*.
 
 ## 5. Lições Reaproveitáveis
 
