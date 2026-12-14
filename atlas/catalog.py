@@ -6,13 +6,16 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 
 REQUIRED_REPO_FIELDS: tuple[str, ...] = (
     "id",
     "name",
-    "source_relpath",
+    "author",
+    "upstream_url",
+    "license",
     "category",
     "version",
     "stack",
@@ -33,6 +36,19 @@ _SECRET_OR_PII_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("github_pat", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b")),
     ("private_key_header", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
 )
+
+
+def validate_upstream_url(url: str) -> str | None:
+    """Valida que `upstream_url` usa HTTPS válido sem credenciais embutidas."""
+    cleaned = url.strip()
+    if not cleaned or any(ch.isspace() for ch in cleaned):
+        return f"URL upstream inválida (vazia ou com espaços): {url!r}"
+    parsed = urlsplit(cleaned)
+    if parsed.scheme != "https" or not parsed.netloc:
+        return f"URL upstream deve usar HTTPS absoluto com host válido: {url!r}"
+    if parsed.username or parsed.password:
+        return f"URL upstream não deve conter credenciais embutidas: {url!r}"
+    return None
 
 
 def resolve_safe_path(root: Path, relpath: str) -> Path:
@@ -87,6 +103,9 @@ def build_matrix(root: Path | None = None) -> list[dict[str, Any]]:
             {
                 "id": repo["id"],
                 "name": repo["name"],
+                "author": repo["author"],
+                "license": repo["license"],
+                "upstream_url": repo["upstream_url"],
                 "category": repo["category"],
                 "stack_count": len(repo["stack"]),
                 "pattern_count": len(repo["core_patterns"]),
@@ -97,6 +116,86 @@ def build_matrix(root: Path | None = None) -> list[dict[str, Any]]:
             }
         )
     return rows
+
+
+def _md_cell(value: str) -> str:
+    return value.replace("|", "\\|").replace("\n", " ").strip()
+
+
+def render_credits_markdown(root: Path | None = None) -> str:
+    """Gera `CREDITS.md` determinístico a partir de `catalog/repositories.json`."""
+    repo_root = (root or DEFAULT_ROOT).resolve()
+    catalog = load_catalog(repo_root)
+    repos: list[dict[str, Any]] = catalog["repositories"]
+
+    lines = [
+        "# Créditos e Atribuições (Upstream Attributions)",
+        "",
+        (
+            "O **Learning Atlas** é um índice técnico independente com análises autorais, "
+            "playbooks e ferramentas de consulta/visualização próprias."
+        ),
+        (
+            "A licença MIT em [`LICENSE`](LICENSE) aplica-se ao código do pacote `atlas/`, "
+            "aos testes, ao gerador do dashboard e aos textos originais de síntese em português. "
+            "Todos os nomes, marcas, arquiteturas e projetos listados abaixo pertencem aos seus "
+            "respectivos autores e organizações, sob suas próprias licenças originais."
+        ),
+        "",
+        "## Repositórios Analisados",
+        "",
+        "| Projeto | Autor / Organização | Licença | Repositório Oficial | Versão Analisada | Ficha Técnica |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+
+    for repo in repos:
+        name = _md_cell(str(repo["name"]))
+        author = _md_cell(str(repo["author"]))
+        lic = _md_cell(str(repo["license"]))
+        url = str(repo["upstream_url"]).strip()
+        repo_slug = url.removeprefix("https://github.com/").removesuffix(".git")
+        version = _md_cell(str(repo["version"]))
+        doc_path = str(repo["doc_path"]).strip()
+        lines.append(
+            f"| **{name}** | {author} | `{lic}` | [{_md_cell(repo_slug)}]({url}) | `{version}` | [{doc_path}]({doc_path}) |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## Política para Novos Repositórios",
+            "",
+            (
+                "Todo repositório adicionado futuramente em [`catalog/repositories.json`](catalog/repositories.json) "
+                "deve declarar obrigatoriamente `author`, `upstream_url` (`https://...`) e `license` (identificador SPDX). "
+                "A integridade e a ausência de drift deste arquivo são verificadas automaticamente por "
+                "`python3 -m atlas.cli build-credits --check` e `python3 -m atlas.cli verify`."
+            ),
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def write_credits(
+    output_relpath: str = "CREDITS.md",
+    root: Path | None = None,
+    check: bool = False,
+) -> tuple[bool, Path]:
+    """Escreve `CREDITS.md` determinístico ou verifica drift com `check=True`."""
+    repo_root = (root or DEFAULT_ROOT).resolve()
+    target = resolve_safe_path(repo_root, output_relpath)
+    rendered = render_credits_markdown(repo_root)
+
+    if check:
+        if not target.is_file():
+            return False, target
+        existing = target.read_text(encoding="utf-8")
+        return existing == rendered, target
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(rendered, encoding="utf-8")
+    return True, target
 
 
 def _check_markdown_links(md_path: Path, repo_root: Path, errors: list[str]) -> None:
@@ -160,6 +259,12 @@ def verify_repository_integrity(root: Path | None = None) -> dict[str, Any]:
             errors.append(f"ID duplicado no catálogo: {repo_id}")
         seen_ids.add(repo_id)
 
+        upstream_url = str(repo.get("upstream_url", ""))
+        if upstream_url:
+            url_err = validate_upstream_url(upstream_url)
+            if url_err:
+                errors.append(f"{url_err} (em {repo_id or f'#{idx}'})")
+
         doc_rel = str(repo.get("doc_path", ""))
         try:
             doc_file = resolve_safe_path(repo_root, doc_rel)
@@ -180,6 +285,7 @@ def verify_repository_integrity(root: Path | None = None) -> dict[str, Any]:
 
     md_files = [
         repo_root / "README.md",
+        repo_root / "CREDITS.md",
         *sorted((repo_root / "docs" / "repos").glob("*.md")),
         *sorted((repo_root / "docs" / "playbooks").glob("*.md")),
     ]
@@ -189,8 +295,16 @@ def verify_repository_integrity(root: Path | None = None) -> dict[str, Any]:
         else:
             errors.append(f"Arquivo Markdown esperado ausente: {md_file.relative_to(repo_root)}")
 
+    credits_path = repo_root / "CREDITS.md"
+    if credits_path.is_file() and not any("upstream_url" in err or "obrigatório" in err for err in errors):
+        credits_ok, _ = write_credits(output_relpath="CREDITS.md", root=repo_root, check=True)
+        if not credits_ok:
+            errors.append(
+                "CREDITS.md desatualizado em relação a catalog/repositories.json (execute build-credits)."
+            )
+
     scan_dirs = [repo_root / "catalog", repo_root / "docs", repo_root / "atlas", repo_root / "dashboard"]
-    scan_files = [repo_root / "README.md", repo_root / "pyproject.toml"]
+    scan_files = [repo_root / "README.md", repo_root / "CREDITS.md", repo_root / "pyproject.toml"]
     for directory in scan_dirs:
         if directory.is_dir():
             for path in directory.rglob("*"):

@@ -1,6 +1,8 @@
 # Superpowers
 
-- **Origem estudada:** `learning/superpowers`
+- **Repositório oficial:** [obra/superpowers](https://github.com/obra/superpowers)
+- **Autor / Organização:** Jesse Vincent (`@obra`)
+- **Licença:** `MIT`
 - **Categoria:** Workflows, SDD & Meta-Skills
 - **Playbooks relacionados:** [Workflows, TDD & Evals](../playbooks/03-workflows-tdd-and-evals.md) · [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md)
 

@@ -1,6 +1,8 @@
 # UI-UX-Pro-Max-Skill
 
-- **Origem estudada:** `learning/ui-ux-pro-max-skill` (`cli` v`2.5.0`, plugin `.claude-plugin/plugin.json` v`2.15.0`)
+- **Repositório oficial:** [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (`cli` v`2.5.0`, plugin `.claude-plugin/plugin.json` v`2.15.0`)
+- **Autor / Organização:** Next Level Builder
+- **Licença:** `MIT`
 - **Categoria:** UI/UX & Design Systems
 - **Playbooks relacionados:** [UI & Design Systems](../playbooks/04-ui-design-systems.md) · [Workflows, TDD & Evals](../playbooks/03-workflows-tdd-and-evals.md)
 

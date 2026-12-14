@@ -12,6 +12,9 @@
     {
       "id": "understand-anything",
       "name": "Understand-Anything",
+      "author": "Egonex-AI (Yuxiang Lin / Infinite Universe, Inc.)",
+      "upstream_url": "https://github.com/Egonex-AI/Understand-Anything",
+      "license": "MIT",
       "source_relpath": "learning/Understand-Anything",
       "category": "Agentes, MCP & CLI Toolkits",
       "version": "2.9.9",
@@ -58,6 +61,9 @@
     {
       "id": "cli-anything",
       "name": "CLI-Anything",
+      "author": "HKUDS (Yuhao Yang, Tianyu Fan, Chao Huang)",
+      "upstream_url": "https://github.com/HKUDS/CLI-Anything",
+      "license": "Apache-2.0",
       "source_relpath": "learning/CLI-Anything",
       "category": "Agentes, MCP & CLI Toolkits",
       "version": "namespace-packages",
@@ -105,6 +111,9 @@
     {
       "id": "serena",
       "name": "Serena",
+      "author": "Oraios AI",
+      "upstream_url": "https://github.com/oraios/serena",
+      "license": "GPL-3.0-or-later (SolidLSP: MIT)",
       "source_relpath": "learning/serena",
       "category": "Agentes, MCP & CLI Toolkits",
       "version": "2.1.1.dev0",
@@ -152,6 +161,9 @@
     {
       "id": "context7",
       "name": "Context7",
+      "author": "Upstash, Inc.",
+      "upstream_url": "https://github.com/upstash/context7",
+      "license": "MIT",
       "source_relpath": "learning/context7",
       "category": "Agentes, MCP & CLI Toolkits",
       "version": "mcp-4.9.9",
@@ -202,6 +214,9 @@
     {
       "id": "unslop",
       "name": "Unslop",
+      "author": "Damir Sokolovsky (@heydamir)",
+      "upstream_url": "https://github.com/heydamir/unslop",
+      "license": "CC-BY-4.0",
       "source_relpath": "learning/unslop",
       "category": "UI/UX & Design Systems",
       "version": "cc-by-4.0",
@@ -245,6 +260,9 @@
     {
       "id": "gstack",
       "name": "Gstack",
+      "author": "Garry Tan",
+      "upstream_url": "https://github.com/garrytan/gstack",
+      "license": "MIT",
       "source_relpath": "learning/gstack",
       "category": "Workflows, SDD & Meta-Skills",
       "version": "1.111.3.0",
@@ -293,6 +311,9 @@
     {
       "id": "spec-kit",
       "name": "Spec-Kit",
+      "author": "GitHub, Inc.",
+      "upstream_url": "https://github.com/github/spec-kit",
+      "license": "MIT",
       "source_relpath": "learning/spec-kit",
       "category": "Workflows, SDD & Meta-Skills",
       "version": "1.5.1.dev0",
@@ -345,6 +366,9 @@
     {
       "id": "superpowers",
       "name": "Superpowers",
+      "author": "Jesse Vincent (@obra)",
+      "upstream_url": "https://github.com/obra/superpowers",
+      "license": "MIT",
       "source_relpath": "learning/superpowers",
       "category": "Workflows, SDD & Meta-Skills",
       "version": "7.1.0",
@@ -391,6 +415,9 @@
     {
       "id": "ui-ux-pro-max-skill",
       "name": "UI-UX-Pro-Max-Skill",
+      "author": "Next Level Builder",
+      "upstream_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "license": "MIT",
       "source_relpath": "learning/ui-ux-pro-max-skill",
       "category": "UI/UX & Design Systems",
       "version": "2.5.0 / plugin-2.15.0",
@@ -439,6 +466,9 @@
     {
       "id": "ponytail",
       "name": "Ponytail",
+      "author": "DietrichGebert",
+      "upstream_url": "https://github.com/DietrichGebert/ponytail",
+      "license": "MIT",
       "source_relpath": "learning/ponytail",
       "category": "Workflows, SDD & Meta-Skills",
       "version": "5.4.0",
@@ -489,6 +519,9 @@
     {
       "id": "strix",
       "name": "Strix",
+      "author": "Strix",
+      "upstream_url": "https://github.com/usestrix/strix",
+      "license": "Apache-2.0",
       "source_relpath": "learning/strix",
       "category": "Segurança & Plataforma Full-Stack",
       "version": "1.8.1",
@@ -539,6 +572,9 @@
     {
       "id": "skills",
       "name": "Mobbin Skills",
+      "author": "Mobbin",
+      "upstream_url": "https://github.com/mobbin/skills",
+      "license": "MIT",
       "source_relpath": "learning/skills",
       "category": "UI/UX & Design Systems",
       "version": "1.5.0",
@@ -588,6 +624,9 @@
     {
       "id": "supabase",
       "name": "Supabase",
+      "author": "Supabase, Inc.",
+      "upstream_url": "https://github.com/supabase/supabase",
+      "license": "Apache-2.0",
       "source_relpath": "learning/supabase",
       "category": "Segurança & Plataforma Full-Stack",
       "version": "monorepo-2026",

@@ -1,6 +1,8 @@
 # Strix
 
-- **Origem estudada:** `learning/strix`
+- **Repositório oficial:** [usestrix/strix](https://github.com/usestrix/strix)
+- **Autor / Organização:** Strix
+- **Licença:** `Apache-2.0`
 - **Categoria:** Segurança & Plataforma Full-Stack
 - **Playbooks relacionados:** [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md) · [Workflows, TDD & Evals](../playbooks/03-workflows-tdd-and-evals.md)
 

@@ -245,7 +245,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .repo-meta {
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .repo-links {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .playbook-grid {
       display: grid;
@@ -281,8 +294,8 @@
   <div class="container">
     <header class="hero">
       <div>
-        <h1>Learning Atlas — Mapa Consolidado dos 13 Repositórios</h1>
-        <p>Síntese executável de arquiteturas de agentes, servidores MCP, design systems, segurança ofensiva/defensiva e engenharia de monorepos. Gerado offline a partir de <code>catalog/repositories.json</code>.</p>
+        <h1>Learning Atlas — Mapa Consolidado de 13 Repositórios</h1>
+        <p>Síntese executável de arquiteturas de agentes, servidores MCP, design systems, segurança ofensiva/defensiva e engenharia de monorepos. Gerado offline a partir de <code>catalog/repositories.json</code> · <a href="../CREDITS.md">Créditos e licenças upstream</a>.</p>
       </div>
       <button type="button" class="theme-btn" id="theme-toggle" aria-label="Alternar tema claro e escuro">Tema: Claro</button>
     </header>
@@ -313,7 +326,7 @@
     <section class="panel" aria-label="Arquitetura conceitual do estudo">
       <h2>Arquitetura em 4 Pilares</h2>
       <div class="diagram-wrap">
-        <svg viewBox="0 0 880 176" role="img" aria-label="Fluxo dos 13 repositórios para 4 playbooks e ferramentas CLI/Dashboard">
+        <svg viewBox="0 0 880 176" role="img" aria-label="Fluxo dos repositórios estudados para 4 playbooks e ferramentas CLI/Dashboard">
           <rect x="8" y="16" width="200" height="144" rx="10" fill="var(--surface-muted)" stroke="var(--border)" />
           <text x="108" y="42" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">Agentes, MCP &amp; CLI</text>
           <text x="108" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="12">Understand-Anything</text>
@@ -382,6 +395,9 @@
     {
       "id": "understand-anything",
       "name": "Understand-Anything",
+      "author": "Egonex-AI (Yuxiang Lin / Infinite Universe, Inc.)",
+      "upstream_url": "https://github.com/Egonex-AI/Understand-Anything",
+      "license": "MIT",
       "source_relpath": "learning/Understand-Anything",
       "category": "Agentes, MCP \u0026 CLI Toolkits",
       "version": "2.9.9",
@@ -428,6 +444,9 @@
     {
       "id": "cli-anything",
       "name": "CLI-Anything",
+      "author": "HKUDS (Yuhao Yang, Tianyu Fan, Chao Huang)",
+      "upstream_url": "https://github.com/HKUDS/CLI-Anything",
+      "license": "Apache-2.0",
       "source_relpath": "learning/CLI-Anything",
       "category": "Agentes, MCP \u0026 CLI Toolkits",
       "version": "namespace-packages",
@@ -475,6 +494,9 @@
     {
       "id": "serena",
       "name": "Serena",
+      "author": "Oraios AI",
+      "upstream_url": "https://github.com/oraios/serena",
+      "license": "GPL-3.0-or-later (SolidLSP: MIT)",
       "source_relpath": "learning/serena",
       "category": "Agentes, MCP \u0026 CLI Toolkits",
       "version": "2.1.1.dev0",
@@ -522,6 +544,9 @@
     {
       "id": "context7",
       "name": "Context7",
+      "author": "Upstash, Inc.",
+      "upstream_url": "https://github.com/upstash/context7",
+      "license": "MIT",
       "source_relpath": "learning/context7",
       "category": "Agentes, MCP \u0026 CLI Toolkits",
       "version": "mcp-4.9.9",
@@ -572,6 +597,9 @@
     {
       "id": "unslop",
       "name": "Unslop",
+      "author": "Damir Sokolovsky (@heydamir)",
+      "upstream_url": "https://github.com/heydamir/unslop",
+      "license": "CC-BY-4.0",
       "source_relpath": "learning/unslop",
       "category": "UI/UX \u0026 Design Systems",
       "version": "cc-by-4.0",
@@ -615,6 +643,9 @@
     {
       "id": "gstack",
       "name": "Gstack",
+      "author": "Garry Tan",
+      "upstream_url": "https://github.com/garrytan/gstack",
+      "license": "MIT",
       "source_relpath": "learning/gstack",
       "category": "Workflows, SDD \u0026 Meta-Skills",
       "version": "1.111.3.0",
@@ -663,6 +694,9 @@
     {
       "id": "spec-kit",
       "name": "Spec-Kit",
+      "author": "GitHub, Inc.",
+      "upstream_url": "https://github.com/github/spec-kit",
+      "license": "MIT",
       "source_relpath": "learning/spec-kit",
       "category": "Workflows, SDD \u0026 Meta-Skills",
       "version": "1.5.1.dev0",
@@ -715,6 +749,9 @@
     {
       "id": "superpowers",
       "name": "Superpowers",
+      "author": "Jesse Vincent (@obra)",
+      "upstream_url": "https://github.com/obra/superpowers",
+      "license": "MIT",
       "source_relpath": "learning/superpowers",
       "category": "Workflows, SDD \u0026 Meta-Skills",
       "version": "7.1.0",
@@ -761,6 +798,9 @@
     {
       "id": "ui-ux-pro-max-skill",
       "name": "UI-UX-Pro-Max-Skill",
+      "author": "Next Level Builder",
+      "upstream_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "license": "MIT",
       "source_relpath": "learning/ui-ux-pro-max-skill",
       "category": "UI/UX \u0026 Design Systems",
       "version": "2.5.0 / plugin-2.15.0",
@@ -809,6 +849,9 @@
     {
       "id": "ponytail",
       "name": "Ponytail",
+      "author": "DietrichGebert",
+      "upstream_url": "https://github.com/DietrichGebert/ponytail",
+      "license": "MIT",
       "source_relpath": "learning/ponytail",
       "category": "Workflows, SDD \u0026 Meta-Skills",
       "version": "5.4.0",
@@ -859,6 +902,9 @@
     {
       "id": "strix",
       "name": "Strix",
+      "author": "Strix",
+      "upstream_url": "https://github.com/usestrix/strix",
+      "license": "Apache-2.0",
       "source_relpath": "learning/strix",
       "category": "Segurança \u0026 Plataforma Full-Stack",
       "version": "1.8.1",
@@ -909,6 +955,9 @@
     {
       "id": "skills",
       "name": "Mobbin Skills",
+      "author": "Mobbin",
+      "upstream_url": "https://github.com/mobbin/skills",
+      "license": "MIT",
       "source_relpath": "learning/skills",
       "category": "UI/UX \u0026 Design Systems",
       "version": "1.5.0",
@@ -958,6 +1007,9 @@
     {
       "id": "supabase",
       "name": "Supabase",
+      "author": "Supabase, Inc.",
+      "upstream_url": "https://github.com/supabase/supabase",
+      "license": "Apache-2.0",
       "source_relpath": "learning/supabase",
       "category": "Segurança \u0026 Plataforma Full-Stack",
       "version": "monorepo-2026",
@@ -1138,6 +1190,8 @@
           const haystack = [
             repo.id,
             repo.name,
+            repo.author,
+            repo.license,
             repo.category,
             repo.focus,
             repo.architecture,
@@ -1174,10 +1228,25 @@
           card.appendChild(buildDetailSection("Arquivos centrais", repo.key_files || []));
 
           const footer = createEl("div", "repo-footer");
-          footer.appendChild(createEl("span", "", repo.source_relpath));
+          const metaParts = [repo.author, repo.license].filter(Boolean);
+          footer.appendChild(createEl("span", "repo-meta", metaParts.join(" · ")));
+          const links = createEl("div", "repo-links");
+          if (repo.upstream_url) {
+            try {
+              const parsedUrl = new URL(repo.upstream_url);
+              if (parsedUrl.protocol === "https:") {
+                const extLink = createEl("a", "", "GitHub");
+                extLink.href = parsedUrl.href;
+                extLink.target = "_blank";
+                extLink.rel = "noopener noreferrer";
+                links.appendChild(extLink);
+              }
+            } catch (_err) {}
+          }
           const link = createEl("a", "", "Ficha técnica");
           link.href = "../" + repo.doc_path;
-          footer.appendChild(link);
+          links.appendChild(link);
+          footer.appendChild(links);
           card.appendChild(footer);
 
           gridEl.appendChild(card);

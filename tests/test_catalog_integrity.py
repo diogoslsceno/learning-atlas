@@ -12,15 +12,17 @@ from atlas.catalog import (
     REQUIRED_REPO_FIELDS,
     load_catalog,
     resolve_safe_path,
+    validate_upstream_url,
     verify_repository_integrity,
+    write_credits,
 )
 
 
 class CatalogIntegrityTests(unittest.TestCase):
-    def test_catalog_contains_all_13_repositories_with_required_fields(self) -> None:
+    def test_catalog_contains_all_repositories_with_required_fields_and_credits(self) -> None:
         catalog = load_catalog(DEFAULT_ROOT)
         repos = catalog["repositories"]
-        self.assertEqual(len(repos), 13)
+        self.assertGreaterEqual(len(repos), 13)
 
         ids = [r["id"] for r in repos]
         self.assertEqual(len(ids), len(set(ids)))
@@ -29,12 +31,13 @@ class CatalogIntegrityTests(unittest.TestCase):
             for field in REQUIRED_REPO_FIELDS:
                 self.assertIn(field, repo)
                 self.assertTrue(repo[field], f"Campo vazio {field} em {repo.get('id')}")
+            self.assertIsNone(validate_upstream_url(repo["upstream_url"]))
 
     def test_verify_repository_integrity_passes_cleanly(self) -> None:
         report = verify_repository_integrity(DEFAULT_ROOT)
         self.assertTrue(report["ok"], msg=f"Erros encontrados: {report['errors']}")
-        self.assertEqual(report["repo_count"], 13)
-        self.assertEqual(report["doc_count"], 13)
+        self.assertGreaterEqual(report["repo_count"], 13)
+        self.assertEqual(report["doc_count"], report["repo_count"])
         self.assertEqual(report["playbook_count"], 4)
         self.assertEqual(report["errors"], [])
 
@@ -63,7 +66,83 @@ class CatalogIntegrityTests(unittest.TestCase):
         self.assertNotIn("http://", shell_html)
         self.assertNotIn("git commit", content.lower())
         parsed = json.loads(json_chunk)
-        self.assertEqual(len(parsed["repositories"]), 13)
+        expected_count = len(load_catalog(DEFAULT_ROOT)["repositories"])
+        self.assertEqual(len(parsed["repositories"]), expected_count)
+        for repo in parsed["repositories"]:
+            self.assertTrue(repo.get("author"))
+            self.assertTrue(repo.get("license"))
+            self.assertIsNone(validate_upstream_url(repo.get("upstream_url", "")))
+
+    def test_verify_rejects_missing_credits_or_unsafe_upstream_url(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            (root / "catalog").mkdir()
+            (root / "docs" / "repos").mkdir(parents=True)
+            (root / "docs" / "playbooks").mkdir(parents=True)
+            (root / "README.md").write_text("# Test\n", encoding="utf-8")
+            (root / "docs" / "repos" / "demo.md").write_text("# Demo\n", encoding="utf-8")
+            (root / "docs" / "playbooks" / "pb.md").write_text("# PB\n", encoding="utf-8")
+
+            bad_catalog = {
+                "title": "Demo",
+                "description": "Demo",
+                "categories": ["Cat"],
+                "repositories": [
+                    {
+                        "id": "demo",
+                        "name": "Demo",
+                        "author": "",
+                        "upstream_url": "http://example.com/demo",
+                        "license": "MIT",
+                        "category": "Cat",
+                        "version": "1.0.0",
+                        "stack": ["Python"],
+                        "focus": "Demo",
+                        "architecture": "Demo",
+                        "core_patterns": ["P1"],
+                        "key_files": ["a.py"],
+                        "security_controls": ["S1"],
+                        "agent_ux_patterns": ["U1"],
+                        "doc_path": "docs/repos/demo.md",
+                        "playbooks": ["docs/playbooks/pb.md"],
+                    }
+                ],
+            }
+            (root / "catalog" / "repositories.json").write_text(json.dumps(bad_catalog), encoding="utf-8")
+            (root / "CREDITS.md").write_text("# Credits\n", encoding="utf-8")
+
+            report = verify_repository_integrity(root)
+            self.assertFalse(report["ok"])
+            joined = "\n".join(report["errors"])
+            self.assertIn("author", joined)
+            self.assertIn("HTTPS", joined)
+
+    def test_credits_drift_detection(self) -> None:
+        ok, _ = write_credits("CREDITS.md", DEFAULT_ROOT, check=True)
+        self.assertTrue(ok)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root_copy = Path(tmpdir)
+            for subdir in ("catalog", "docs", "dashboard"):
+                src = DEFAULT_ROOT / subdir
+                dst = root_copy / subdir
+                dst.mkdir(parents=True, exist_ok=True)
+                for file in src.rglob("*"):
+                    if file.is_file():
+                        rel = file.relative_to(src)
+                        (dst / rel).parent.mkdir(parents=True, exist_ok=True)
+                        (dst / rel).write_bytes(file.read_bytes())
+            (root_copy / "README.md").write_text(
+                (DEFAULT_ROOT / "README.md").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (root_copy / "CREDITS.md").write_text("# stale credits\n", encoding="utf-8")
+
+            ok_copy, _ = write_credits("CREDITS.md", root_copy, check=True)
+            self.assertFalse(ok_copy)
+            report = verify_repository_integrity(root_copy)
+            self.assertFalse(report["ok"])
+            self.assertTrue(any("CREDITS.md desatualizado" in err for err in report["errors"]))
 
 
 if __name__ == "__main__":

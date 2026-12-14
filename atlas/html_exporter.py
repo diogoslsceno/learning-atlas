@@ -310,7 +310,20 @@ def render_dashboard_html(root: Path | None = None) -> str:
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
+      gap: 10px;
+      font-size: 0.82rem;
+    }}
+    .repo-meta {{
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .repo-links {{
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      white-space: nowrap;
+      flex-shrink: 0;
     }}
     .playbook-grid {{
       display: grid;
@@ -346,8 +359,8 @@ def render_dashboard_html(root: Path | None = None) -> str:
   <div class="container">
     <header class="hero">
       <div>
-        <h1>Learning Atlas — Mapa Consolidado dos 13 Repositórios</h1>
-        <p>Síntese executável de arquiteturas de agentes, servidores MCP, design systems, segurança ofensiva/defensiva e engenharia de monorepos. Gerado offline a partir de <code>catalog/repositories.json</code>.</p>
+        <h1>Learning Atlas — Mapa Consolidado de {len(repos)} Repositórios</h1>
+        <p>Síntese executável de arquiteturas de agentes, servidores MCP, design systems, segurança ofensiva/defensiva e engenharia de monorepos. Gerado offline a partir de <code>catalog/repositories.json</code> · <a href="../CREDITS.md">Créditos e licenças upstream</a>.</p>
       </div>
       <button type="button" class="theme-btn" id="theme-toggle" aria-label="Alternar tema claro e escuro">Tema: Claro</button>
     </header>
@@ -378,7 +391,7 @@ def render_dashboard_html(root: Path | None = None) -> str:
     <section class="panel" aria-label="Arquitetura conceitual do estudo">
       <h2>Arquitetura em 4 Pilares</h2>
       <div class="diagram-wrap">
-        <svg viewBox="0 0 880 176" role="img" aria-label="Fluxo dos 13 repositórios para 4 playbooks e ferramentas CLI/Dashboard">
+        <svg viewBox="0 0 880 176" role="img" aria-label="Fluxo dos repositórios estudados para 4 playbooks e ferramentas CLI/Dashboard">
           <rect x="8" y="16" width="200" height="144" rx="10" fill="var(--surface-muted)" stroke="var(--border)" />
           <text x="108" y="42" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">Agentes, MCP &amp; CLI</text>
           <text x="108" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="12">Understand-Anything</text>
@@ -534,6 +547,8 @@ def render_dashboard_html(root: Path | None = None) -> str:
           const haystack = [
             repo.id,
             repo.name,
+            repo.author,
+            repo.license,
             repo.category,
             repo.focus,
             repo.architecture,
@@ -570,10 +585,25 @@ def render_dashboard_html(root: Path | None = None) -> str:
           card.appendChild(buildDetailSection("Arquivos centrais", repo.key_files || []));
 
           const footer = createEl("div", "repo-footer");
-          footer.appendChild(createEl("span", "", repo.source_relpath));
+          const metaParts = [repo.author, repo.license].filter(Boolean);
+          footer.appendChild(createEl("span", "repo-meta", metaParts.join(" · ")));
+          const links = createEl("div", "repo-links");
+          if (repo.upstream_url) {{
+            try {{
+              const parsedUrl = new URL(repo.upstream_url);
+              if (parsedUrl.protocol === "https:") {{
+                const extLink = createEl("a", "", "GitHub");
+                extLink.href = parsedUrl.href;
+                extLink.target = "_blank";
+                extLink.rel = "noopener noreferrer";
+                links.appendChild(extLink);
+              }}
+            }} catch (_err) {{}}
+          }}
           const link = createEl("a", "", "Ficha técnica");
           link.href = "../" + repo.doc_path;
-          footer.appendChild(link);
+          links.appendChild(link);
+          footer.appendChild(links);
           card.appendChild(footer);
 
           gridEl.appendChild(card);

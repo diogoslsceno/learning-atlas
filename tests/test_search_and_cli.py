@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from atlas.catalog import DEFAULT_ROOT
+from atlas.catalog import DEFAULT_ROOT, load_catalog
 from atlas.cli import EXIT_FAIL, EXIT_OK, EXIT_USAGE, main
 from atlas.search import BM25AtlasIndex
 
@@ -29,13 +29,20 @@ class SearchAndCliTests(unittest.TestCase):
         accent_hits = index.search("seguranca", limit=5)
         self.assertGreaterEqual(len(accent_hits), 1)
 
+        author_hits = index.search("Upstash Context7", limit=3)
+        self.assertGreaterEqual(len(author_hits), 1)
+        self.assertEqual(author_hits[0]["id"], "context7")
+
     def test_cli_list_show_search_matrix_and_verify_json_contracts(self) -> None:
+        expected_count = len(load_catalog(DEFAULT_ROOT)["repositories"])
+        self.assertGreaterEqual(expected_count, 13)
+
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = main(["list", "--json"])
         self.assertEqual(code, EXIT_OK)
         list_payload = json.loads(buf.getvalue())
-        self.assertEqual(list_payload["count"], 13)
+        self.assertEqual(list_payload["count"], expected_count)
 
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -43,6 +50,9 @@ class SearchAndCliTests(unittest.TestCase):
         self.assertEqual(code, EXIT_OK)
         show_payload = json.loads(buf.getvalue())
         self.assertEqual(show_payload["id"], "spec-kit")
+        self.assertEqual(show_payload["author"], "GitHub, Inc.")
+        self.assertEqual(show_payload["license"], "MIT")
+        self.assertEqual(show_payload["upstream_url"], "https://github.com/github/spec-kit")
 
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -56,7 +66,10 @@ class SearchAndCliTests(unittest.TestCase):
             code = main(["matrix", "--json"])
         self.assertEqual(code, EXIT_OK)
         matrix_payload = json.loads(buf.getvalue())
-        self.assertEqual(matrix_payload["count"], 13)
+        self.assertEqual(matrix_payload["count"], expected_count)
+        self.assertIn("author", matrix_payload["matrix"][0])
+        self.assertIn("license", matrix_payload["matrix"][0])
+        self.assertIn("upstream_url", matrix_payload["matrix"][0])
 
     def test_cli_error_exit_codes_and_dashboard_drift_check(self) -> None:
         buf = io.StringIO()
@@ -73,6 +86,12 @@ class SearchAndCliTests(unittest.TestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = main(["build-dashboard", "--check", "--json"])
+        self.assertEqual(code, EXIT_OK)
+        self.assertTrue(json.loads(buf.getvalue())["ok"])
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = main(["build-credits", "--check", "--json"])
         self.assertEqual(code, EXIT_OK)
         self.assertTrue(json.loads(buf.getvalue())["ok"])
 

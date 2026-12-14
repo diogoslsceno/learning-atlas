@@ -1,6 +1,8 @@
 # Understand-Anything
 
-- **Origem estudada:** `learning/Understand-Anything` (v`2.9.9`)
+- **Repositório oficial:** [Egonex-AI/Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) (v`2.9.9`)
+- **Autor / Organização:** Egonex-AI (Yuxiang Lin / Infinite Universe, Inc.)
+- **Licença:** `MIT`
 - **Categoria:** Agentes, MCP & CLI Toolkits
 - **Playbooks relacionados:** [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md)
 

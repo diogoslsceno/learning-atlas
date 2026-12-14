@@ -1,6 +1,8 @@
 # Gstack
 
-- **Origem estudada:** `learning/gstack` (v`1.111.3.0`)
+- **Repositório oficial:** [garrytan/gstack](https://github.com/garrytan/gstack) (v`1.111.3.0`)
+- **Autor / Organização:** Garry Tan
+- **Licença:** `MIT`
 - **Categoria:** Workflows, SDD & Meta-Skills
 - **Playbooks relacionados:** [Workflows, TDD & Evals](../playbooks/03-workflows-tdd-and-evals.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md)
 

@@ -1,6 +1,8 @@
 # Mobbin Skills
 
-- **Origem estudada:** `learning/skills`
+- **Repositório oficial:** [mobbin/skills](https://github.com/mobbin/skills)
+- **Autor / Organização:** Mobbin
+- **Licença:** `MIT`
 - **Categoria:** UI/UX & Design Systems
 - **Playbooks relacionados:** [UI & Design Systems](../playbooks/04-ui-design-systems.md) · [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md)
 

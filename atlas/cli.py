@@ -14,6 +14,7 @@ from atlas.catalog import (
     filter_repositories,
     get_repository,
     verify_repository_integrity,
+    write_credits,
 )
 from atlas.html_exporter import write_dashboard
 from atlas.search import BM25AtlasIndex
@@ -30,7 +31,7 @@ def _emit_json(payload: Any) -> None:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="learning-atlas",
-        description="CLI para consultar os 13 repositórios estudados, executar busca BM25 e gerar dashboard offline.",
+        description="CLI para consultar os repositórios estudados, executar busca BM25 e gerar artefatos offline.",
     )
     parser.add_argument(
         "--root",
@@ -54,7 +55,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_search.add_argument("--category", help="Restringe resultados a uma categoria.")
     p_search.add_argument("--json", action="store_true", help="Saída estruturada em JSON.")
 
-    p_matrix = sub.add_parser("matrix", help="Mostra matriz comparativa dos 13 repositórios.")
+    p_matrix = sub.add_parser("matrix", help="Mostra matriz comparativa dos repositórios catalogados.")
     p_matrix.add_argument("--json", action="store_true", help="Saída estruturada em JSON.")
 
     p_dash = sub.add_parser("build-dashboard", help="Gera ou verifica dashboard/index.html.")
@@ -62,10 +63,43 @@ def _build_parser() -> argparse.ArgumentParser:
     p_dash.add_argument("--check", action="store_true", help="Falha se houver drift no HTML gerado.")
     p_dash.add_argument("--json", action="store_true", help="Saída estruturada em JSON.")
 
+    p_credits = sub.add_parser("build-credits", help="Gera ou verifica CREDITS.md a partir do catálogo.")
+    p_credits.add_argument("--output", default="CREDITS.md", help="Caminho relativo de saída.")
+    p_credits.add_argument("--check", action="store_true", help="Falha se houver drift no CREDITS.md gerado.")
+    p_credits.add_argument("--json", action="store_true", help="Saída estruturada em JSON.")
+
     p_verify = sub.add_parser("verify", help="Verifica integridade do catálogo, fichas, links e higiene.")
     p_verify.add_argument("--json", action="store_true", help="Saída estruturada em JSON.")
 
     return parser
+
+
+def _run_build_artifact(
+    writer: Any,
+    label: str,
+    output_relpath: str,
+    root: Path,
+    check: bool,
+    as_json: bool,
+) -> int:
+    try:
+        ok, target = writer(output_relpath=output_relpath, root=root, check=check)
+    except ValueError as exc:
+        if as_json:
+            _emit_json({"ok": False, "error": str(exc)})
+        else:
+            print(str(exc), file=sys.stderr)
+        return EXIT_FAIL
+
+    rel = str(target.relative_to(root))
+    if as_json:
+        _emit_json({"ok": ok, "check": check, "output": rel})
+    elif check:
+        status = f"{label} sincronizado sem drift" if ok else f"{label} desatualizado (drift detectado)"
+        print(f"{status}: {rel}")
+    else:
+        print(f"{label} gerado em: {rel}")
+    return EXIT_OK if ok else EXIT_FAIL
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -101,7 +135,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             _emit_json(repo)
         else:
             print(f"# {repo['name']} [{repo['id']}]")
-            print(f"Categoria: {repo['category']} | Origem: {repo['source_relpath']}")
+            print(f"Autor: {repo['author']} | Licença: {repo['license']}")
+            print(f"Repositório oficial: {repo['upstream_url']}")
+            print(f"Categoria: {repo['category']} | Versão analisada: {repo['version']}")
             print(f"Foco: {repo['focus']}")
             print(f"Arquitetura: {repo['architecture']}")
             print("Stack: " + ", ".join(repo["stack"]))
@@ -139,25 +175,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_OK
 
     if args.command == "build-dashboard":
-        try:
-            ok, target = write_dashboard(output_relpath=args.output, root=root, check=args.check)
-        except ValueError as exc:
-            if args.json:
-                _emit_json({"ok": False, "error": str(exc)})
-            else:
-                print(str(exc), file=sys.stderr)
-            return EXIT_FAIL
+        return _run_build_artifact(write_dashboard, "Dashboard", args.output, root, args.check, args.json)
 
-        rel = str(target.relative_to(root))
-        if args.json:
-            _emit_json({"ok": ok, "check": args.check, "output": rel})
-        else:
-            if args.check:
-                status = "Dashboard sincronizado sem drift" if ok else "Dashboard desatualizado (drift detectado)"
-                print(f"{status}: {rel}")
-            else:
-                print(f"Dashboard gerado em: {rel}")
-        return EXIT_OK if ok else EXIT_FAIL
+    if args.command == "build-credits":
+        return _run_build_artifact(write_credits, "CREDITS.md", args.output, root, args.check, args.json)
 
     if args.command == "verify":
         report = verify_repository_integrity(root)

@@ -71,6 +71,9 @@ class BM25AtlasIndex:
             parts = [
                 repo["id"],
                 repo["name"],
+                repo["author"],
+                repo["license"],
+                repo["upstream_url"],
                 repo["category"],
                 " ".join(repo["stack"]),
                 repo["focus"],
@@ -86,7 +89,9 @@ class BM25AtlasIndex:
 
             full_text = "\n".join(parts)
             tokens = tuple(tokenize(full_text))
-            title_tokens = frozenset(tokenize(f"{repo['id']} {repo['name']} {' '.join(repo['stack'])}"))
+            title_tokens = frozenset(
+                tokenize(f"{repo['id']} {repo['name']} {repo['author']} {' '.join(repo['stack'])}")
+            )
             docs.append(
                 IndexedDoc(
                     repo=repo,

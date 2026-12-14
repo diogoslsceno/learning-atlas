@@ -1,6 +1,8 @@
 # CLI-Anything
 
-- **Origem estudada:** `learning/CLI-Anything`
+- **Repositório oficial:** [HKUDS/CLI-Anything](https://github.com/HKUDS/CLI-Anything)
+- **Autor / Organização:** HKUDS (Yuhao Yang, Tianyu Fan, Chao Huang)
+- **Licença:** `Apache-2.0`
 - **Categoria:** Agentes, MCP & CLI Toolkits
 - **Playbooks relacionados:** [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md) · [Workflows, TDD & Evals](../playbooks/03-workflows-tdd-and-evals.md)
 

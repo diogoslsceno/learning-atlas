@@ -1,6 +1,8 @@
 # Context7
 
-- **Origem estudada:** `learning/context7` (`packages/mcp` v`4.9.9`, `packages/cli` `ctx7` v`0.13.3`)
+- **Repositório oficial:** [upstash/context7](https://github.com/upstash/context7) (`packages/mcp` v`4.9.9`, `packages/cli` `ctx7` v`0.13.3`)
+- **Autor / Organização:** Upstash, Inc.
+- **Licença:** `MIT`
 - **Categoria:** Agentes, MCP & CLI Toolkits
 - **Playbooks relacionados:** [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md)
 

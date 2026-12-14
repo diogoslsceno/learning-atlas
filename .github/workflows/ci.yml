@@ -33,5 +33,8 @@ jobs:
       - name: Verify deterministic HTML dashboard
         run: python -m atlas.cli build-dashboard --check
 
+      - name: Verify deterministic CREDITS.md
+        run: python -m atlas.cli build-credits --check
+
       - name: Run catalog and link integrity verification
         run: python -m atlas.cli verify --json

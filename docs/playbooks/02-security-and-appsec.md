@@ -1,6 +1,6 @@
 # Playbook 02 — AppSec, Sandboxing & Supply-Chain Hardening
 
-Compilado dos mecanismos concretos de defesa, isolamento de sandbox, validação de filesystem e proteção da cadeia de suprimentos observados nos 13 repositórios.
+Compilado dos mecanismos concretos de defesa, isolamento de sandbox, validação de filesystem e proteção da cadeia de suprimentos observados nos repositórios estudados.
 
 ## 1. Isolamento de Filesystem e Prevenção de Path Traversal / TOCTOU
 

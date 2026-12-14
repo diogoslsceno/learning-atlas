@@ -1,6 +1,8 @@
 # Unslop
 
-- **Origem estudada:** `learning/unslop`
+- **Repositório oficial:** [heydamir/unslop](https://github.com/heydamir/unslop)
+- **Autor / Organização:** Damir Sokolovsky (`@heydamir`)
+- **Licença:** `CC-BY-4.0`
 - **Categoria:** UI/UX & Design Systems
 - **Playbooks relacionados:** [UI & Design Systems](../playbooks/04-ui-design-systems.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md)
 

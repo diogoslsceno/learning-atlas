@@ -1,6 +1,8 @@
 # Supabase
 
-- **Origem estudada:** `learning/supabase`
+- **Repositório oficial:** [supabase/supabase](https://github.com/supabase/supabase)
+- **Autor / Organização:** Supabase, Inc.
+- **Licença:** `Apache-2.0`
 - **Categoria:** Segurança & Plataforma Full-Stack
 - **Playbooks relacionados:** [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md) · [UI & Design Systems](../playbooks/04-ui-design-systems.md) · [Workflows, TDD & Evals](../playbooks/03-workflows-tdd-and-evals.md)
 

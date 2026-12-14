@@ -1,6 +1,8 @@
 # Spec-Kit
 
-- **Origem estudada:** `learning/spec-kit`
+- **Repositório oficial:** [github/spec-kit](https://github.com/github/spec-kit)
+- **Autor / Organização:** GitHub, Inc.
+- **Licença:** `MIT`
 - **Categoria:** Workflows, SDD & Meta-Skills
 - **Playbooks relacionados:** [Workflows, TDD & Evals](../playbooks/03-workflows-tdd-and-evals.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md) · [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md)
 

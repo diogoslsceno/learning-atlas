@@ -1,6 +1,8 @@
 # Ponytail
 
-- **Origem estudada:** `learning/ponytail`
+- **Repositório oficial:** [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)
+- **Autor / Organização:** DietrichGebert
+- **Licença:** `MIT`
 - **Categoria:** Workflows, SDD & Meta-Skills
 - **Playbooks relacionados:** [Workflows, TDD & Evals](../playbooks/03-workflows-tdd-and-evals.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md) · [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md)
 

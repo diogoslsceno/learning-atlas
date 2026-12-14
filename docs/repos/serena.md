@@ -1,6 +1,8 @@
 # Serena
 
-- **Origem estudada:** `learning/serena` (v`2.1.1.dev0`)
+- **Repositório oficial:** [oraios/serena](https://github.com/oraios/serena) (v`2.1.1.dev0`)
+- **Autor / Organização:** Oraios AI
+- **Licença:** `GPL-3.0-or-later` (`SolidLSP`: `MIT`)
 - **Categoria:** Agentes, MCP & CLI Toolkits
 - **Playbooks relacionados:** [Agent UX & MCP](../playbooks/01-agent-ux-and-mcp.md) · [AppSec & Sandboxing](../playbooks/02-security-and-appsec.md)
 
