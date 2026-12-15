@@ -294,7 +294,7 @@
   <div class="container">
     <header class="hero">
       <div>
-        <h1>Learning Atlas — Mapa Consolidado de 13 Repositórios</h1>
+        <h1>Learning Atlas — Mapa Consolidado de 16 Repositórios</h1>
         <p>Síntese executável de arquiteturas de agentes, servidores MCP, design systems, segurança ofensiva/defensiva e engenharia de monorepos. Gerado offline a partir de <code>catalog/repositories.json</code> · <a href="../CREDITS.md">Créditos e licenças upstream</a>.</p>
       </div>
       <button type="button" class="theme-btn" id="theme-toggle" aria-label="Alternar tema claro e escuro">Tema: Claro</button>
@@ -302,7 +302,7 @@
 
     <section class="stats-grid" aria-label="Indicadores do catálogo">
       <div class="stat-card">
-        <div class="stat-value">13</div>
+        <div class="stat-value">16</div>
         <div class="stat-label">Repositórios estudados</div>
       </div>
       <div class="stat-card">
@@ -310,15 +310,15 @@
         <div class="stat-label">Playbooks transversais</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value">54</div>
+        <div class="stat-value">66</div>
         <div class="stat-label">Padrões arquiteturais mapeados</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value">44</div>
+        <div class="stat-value">50</div>
         <div class="stat-label">Controles de segurança catalogados</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value">71</div>
+        <div class="stat-value">85</div>
         <div class="stat-label">Tecnologias e ferramentas únicas</div>
       </div>
     </section>
@@ -343,10 +343,10 @@
 
           <rect x="448" y="16" width="200" height="144" rx="10" fill="var(--surface-muted)" stroke="var(--border)" />
           <text x="548" y="42" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">UI/UX &amp; Design Systems</text>
-          <text x="548" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="12">Unslop</text>
-          <text x="548" y="90" text-anchor="middle" fill="var(--text-muted)" font-size="12">UI-UX-Pro-Max-Skill</text>
-          <text x="548" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="12">Mobbin Skills</text>
-          <text x="548" y="140" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">WCAG AA · RTL · Tokens</text>
+          <text x="548" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="11">Unslop · UI-UX-Pro-Max</text>
+          <text x="548" y="90" text-anchor="middle" fill="var(--text-muted)" font-size="11">Mobbin · next-themes</text>
+          <text x="548" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="11">dark-mode-toggle · Darkmode.js</text>
+          <text x="548" y="140" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">WCAG AA · RTL · Dark Mode</text>
 
           <rect x="668" y="16" width="204" height="144" rx="10" fill="var(--surface-muted)" stroke="var(--border)" />
           <text x="770" y="42" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">AppSec &amp; Plataforma</text>
@@ -384,7 +384,7 @@
   <script type="application/json" id="atlas-data">
 {
   "title": "Learning Atlas — Catálogo Consolidado de Engenharia de Software e Agentes de IA",
-  "description": "Base estruturada de estudos técnicos sobre os 13 repositórios do workspace learning, cobrindo arquiteturas de agentes, servidores MCP, design systems, segurança ofensiva/defensiva e monorepos em escala.",
+  "description": "Base estruturada de estudos técnicos sobre repositórios open source de referência, cobrindo arquiteturas de agentes, servidores MCP, design systems, segurança ofensiva/defensiva e monorepos em escala.",
   "categories": [
     "Agentes, MCP \u0026 CLI Toolkits",
     "Workflows, SDD \u0026 Meta-Skills",
@@ -395,12 +395,12 @@
     {
       "id": "understand-anything",
       "name": "Understand-Anything",
-      "author": "Egonex-AI (Yuxiang Lin / Infinite Universe, Inc.)",
-      "upstream_url": "https://github.com/Egonex-AI/Understand-Anything",
+      "author": "KnowifyLab / Egonex-AI (Yuxiang Lin / Infinite Universe, Inc.)",
+      "upstream_url": "https://github.com/KnowifyLab/Understand-Anything",
       "license": "MIT",
       "source_relpath": "learning/Understand-Anything",
       "category": "Agentes, MCP \u0026 CLI Toolkits",
-      "version": "2.9.9",
+      "version": "2.10.1",
       "stack": [
         "TypeScript",
         "Node.js",
@@ -411,24 +411,25 @@
         "MCP"
       ],
       "focus": "Análise estrutural de repositórios em grafos de conhecimento persistidos com AST multi-linguagem, agrupamento por comunidades e viewer web local seguro.",
-      "architecture": "Monorepo pnpm combinando plugin (12 agentes, 9 skills), packages/core (AST, Louvain, Zod auto-repair), servidor MCP e viewer HTTP restrito a localhost.",
+      "architecture": "Monorepo pnpm combinando plugin (12 agentes, 9 skills), packages/core (AST, Louvain, Zod auto-repair, publication journaling), servidor MCP e viewer HTTP restrito a localhost.",
       "core_patterns": [
-        "KnowledgeGraphSchema com validação e auto-reparo (validateGraph, sanitizeGraph, autoFixGraph)",
-        "Atualização incremental baseada em SHA (.ua/, prepare-incremental.mjs, classifyUpdate -\u003e SKIP|PARTIAL|ARCHITECTURE|FULL)",
-        "Detecção de comunidades via Louvain (graphology-communities-louvain) e busca híbrida (Fuse.js + cosineSimilarity)",
+        "KnowledgeGraphSchema com validação e auto-reparo (validateGraph, sanitizeGraph, autoFixGraph) e journaling de publicação (packages/core/src/persistence/publication.ts)",
+        "Atualização incremental baseada em SHA (.ua/, prepare-incremental.mjs, classifyUpdate -\u003e SKIP|PARTIAL|ARCHITECTURE|FULL) e publicação parcial com recibos de falha (full-analysis-contract.mjs)",
+        "Detecção de comunidades via Louvain (graphology-communities-louvain) e busca lexical/fuzzy via Fuse.js",
         "Parsing multi-linguagem com web-tree-sitter (WASM para Dart/Swift) e achatamento de GROUP/SECTION Figma em parse-document.ts",
         "Preservação de contraste WCAG em presets de tema validada por testes automatizados (themeContrast.test.ts)"
       ],
       "key_files": [
         "understand-anything-plugin/",
         "packages/core/",
+        "packages/core/src/persistence/publication.ts",
         "mcp/",
         "viewer/",
         "dashboard/"
       ],
       "security_controls": [
-        "Bind estrito em 127.0.0.1 no viewer local",
-        "Token aleatório de sessão ACCESS_TOKEN via crypto.randomBytes(16)",
+        "Bind estrito em 127.0.0.1 no viewer local e revogação de token no logout",
+        "Token aleatório de sessão ACCESS_TOKEN via crypto.randomBytes(16) e rejeição de leitura durante publicação incompleta",
         "Sanitização de caminhos (sanitiseFilePaths) e limite MAX_SOURCE_FILE_BYTES = 1 MB"
       ],
       "agent_ux_patterns": [
@@ -533,7 +534,7 @@
       ],
       "agent_ux_patterns": [
         "Navegação e refatoração por símbolo/hierarquia (FindTypeHierarchyTool e fallback para subtypes em FindImplementationsTool)",
-        "Facade REPL ergonômica (SerenaRepl: s.lsp, s.edit, s.info), modos ext-full/ext-readonly com auto-registro de project.yml e flag --headless em start-mcp-server"
+        "Facade REPL ergonômica (SerenaRepl: s.lsp, s.edit, s.info), contexto OpenCode, modos ext-full/ext-readonly e get_current_config funcional mesmo sem projeto ativo"
       ],
       "doc_path": "docs/repos/serena.md",
       "playbooks": [
@@ -549,7 +550,7 @@
       "license": "MIT",
       "source_relpath": "learning/context7",
       "category": "Agentes, MCP \u0026 CLI Toolkits",
-      "version": "mcp-4.9.9",
+      "version": "mcp-4.9.10",
       "stack": [
         "TypeScript",
         "Node.js",
@@ -566,7 +567,7 @@
       "core_patterns": [
         "McpServer stateless por requisição com AsyncLocalStorage e filterBatchSelfCancellations",
         "Normalização defensiva de parâmetros com z.preprocess (aliasArgs, clampNumbers, queryAsPattern)",
-        "Patch não-destrutivo de configurações JSON/JSONC via jsonc-parser e ferramenta diff-code / CLI experimental ctx7 diff",
+        "Patch não-destrutivo de configurações JSON/JSONC via jsonc-parser, CLI ctx7 diff e 6 ferramentas experimentais opt-in de code intelligence/navigation no MCP (code-navigation-tools.ts)",
         "Composição de AbortSignal, retentativas idempotentes no HttpClient, orientações de retryAfter durante indexação (indexingAnswer) e telemetria OpenTelemetry/Prometheus"
       ],
       "key_files": [
@@ -648,7 +649,7 @@
       "license": "MIT",
       "source_relpath": "learning/gstack",
       "category": "Workflows, SDD \u0026 Meta-Skills",
-      "version": "1.111.3.0",
+      "version": "1.111.7.0",
       "stack": [
         "TypeScript",
         "Bun",
@@ -660,9 +661,9 @@
       "architecture": "Motor Bun/TypeScript compilando SKILL.md.tmpl + sections/*.md.tmpl para 13 hosts via gen-skill-docs.ts, apoiado pelo daemon de browser $B em browse/src/server.ts e sidecar ONNX.",
       "core_patterns": [
         "Compilação de 60+ skills via templates (scripts/gen-skill-docs.ts), detecção de drift em CI (skill-check.ts) e arranque com menos forks em gstack-skill-start",
-        "Maquinário Autoplan (CEO -\u003e Design -\u003e DX -\u003e Eng), estágios de revisão desacoplados por árvore exata (gstack-review-dispatch stage-status/resume) e teto pré-PR de 2 rodadas (lib/branch-review-rounds.ts)",
-        "Log de decisões append-only (.gstack/decisions.jsonl) sem conflitos de merge (gstack-jsonl-merge + appendJsonl O_APPEND) e testes com modelo de referência / tempo virtual",
-        "Orçamento explícito de contexto (Core-10 + packs opt-in + preamble-hoist.ts + docs/context-bill.md) e daemon $B ariaSnapshot() (@e1/@c1)"
+        "Maquinário Autoplan (CEO -\u003e Design -\u003e DX -\u003e Eng), estágios de revisão desacoplados por árvore exata (gstack-review-dispatch), avaliador puro de convergência (review-convergence.ts) e teto pré-PR de 2 rodadas",
+        "Probe read-only de pré-admissão para conflitos e drift de dependências (gstack-ship-preadmit / ship-queue-preadmit.ts) e log append-only (.gstack/decisions.jsonl)",
+        "Orçamento explícito de contexto (Core-10 + packs opt-in + preamble-hoist.ts + docs/context-bill.md) e daemon $B usando APIs Playwright e ariaSnapshot() (@e1/@c1)"
       ],
       "key_files": [
         "scripts/gen-skill-docs.ts",
@@ -699,7 +700,7 @@
       "license": "MIT",
       "source_relpath": "learning/spec-kit",
       "category": "Workflows, SDD \u0026 Meta-Skills",
-      "version": "1.5.1.dev0",
+      "version": "1.5.2.dev0",
       "stack": [
         "Python",
         "Typer",
@@ -817,7 +818,7 @@
       "focus": "Motor determinístico de busca BM25 e geração de design systems baseado em 13 catálogos CSV e 23 stacks, com tokens W3C DTCG, avaliação NDCG@k/MRR e CLI multiplataforma.",
       "architecture": "Fonte única de verdade em src/ui-ux-pro-max/ (CSVs + motor Python pure-stdlib) espelhada com SHA-256 check para a CLI TypeScript uipro (26 plataformas), além de galeria Next.js e stack de auditoria Playwright/MCP.",
       "core_patterns": [
-        "Motor BM25 pure-stdlib (core.py) com abstenção por limiar, suporte --rtl sem falsos vazios e inferência de escrita CJK (zh-Hant vs zh-Hans)",
+        "Motor BM25 pure-stdlib (core.py) com abstenção por limiar, suporte --rtl sem falsos vazios, exigência explícita de --persist/--preview para flags de escrita em --design-system e inferência CJK",
         "Gramática fechada sem eval() em reasoning_contract.py (ALLOWED_CONDITIONS, ACTION_PREFIXES)",
         "Padrão hierárquico Master + Overrides persistindo MASTER.md, pages/\u003cpage\u003e.md, tokens.json (W3C DTCG) e tokens.css",
         "Avaliação quantitativa offline de relevância (ndcg_at_k, precision_at_k, reciprocal_rank), validação de dimensões mínimas (validate-asset.cjs) e checagem de foco em design-audit.mjs"
@@ -921,7 +922,7 @@
       "architecture": "Orquestrador Python assíncrono (AgentCoordinator + SandboxAgent sobre SQLiteSession), runtime Docker plugável com sidecar proxy Caido na porta 48080, TUI sidecar em Go e viewer SPA React.",
       "core_patterns": [
         "ActionApprovalGuard com pré-leitura limitada de contexto (64 KiB/arquivo, 128 KiB total via action_approval_files.py) e retries alinhados ao modelo principal",
-        "Lifecycle enforcement garantindo saída estruturada (finish_scan/agent_finish) e limpeza explícita de processos filhos/background em system_prompt.jinja",
+        "Lifecycle enforcement garantindo saída estruturada (finish_scan/agent_finish) e encerramento explícito de processos filhos/sandbox ao finalizar sub-agentes",
         "Classificação resiliente de falhas MCP em nível de conexão/HTTP (strix/tools/mcp/failures.py) e spill de outputs (/workspace/.strix-outputs/)",
         "Prefix caching com ordem fixa de skills e \u003ccache_point\u003e antes de scope.jinja"
       ],
@@ -1031,7 +1032,7 @@
         "Branded Types SQL em packages/pg-meta (SafeSqlFragment, WriteSqlFragment, UntrustedSqlFragment com promoção explícita via acceptUntrustedSql())",
         "Onboarding agent-first unificado na Home do Studio (packages/common/agent-setup-prompt.ts com AGENT_SETUP_COMMANDS) e CodeBlock ESM em ui-patterns",
         "Detecção de ciclos de chunks em build via algoritmo de Tarjan (assertNoChunkCycles em apps/studio/vite.config.ts) e contrato OpenAPI end-to-end",
-        "Governança anti-regressão com lint:ratchet, knip, oxfmt, maybe-turbo e scripts self-hosted resilientes (docker/update.sh fixando SHA e checando .env/snapshots)"
+        "Governança anti-regressão com lint:ratchet (oxlint em apps web e eslint), knip, oxfmt, maybe-turbo e scripts self-hosted resilientes (docker/update.sh + key scripts exigindo --update-env em modo não-interativo)"
       ],
       "key_files": [
         "pnpm-workspace.yaml",
@@ -1062,6 +1063,144 @@
         "docs/playbooks/04-ui-design-systems.md",
         "docs/playbooks/03-workflows-tdd-and-evals.md"
       ]
+    },
+    {
+      "id": "darkmode-js",
+      "name": "Darkmode.js",
+      "author": "Sandoche Adittane",
+      "upstream_url": "https://github.com/sandoche/Darkmode.js",
+      "license": "MIT",
+      "source_relpath": "learning/Darkmode.js",
+      "category": "UI/UX \u0026 Design Systems",
+      "version": "1.5.8",
+      "stack": [
+        "JavaScript (ES6+)",
+        "CSS (mix-blend-mode)",
+        "Webpack 4",
+        "Babel 7",
+        "Mocha",
+        "Chai"
+      ],
+      "focus": "Widget drop-in zero-config que adiciona modo escuro automático via camada CSS mix-blend-mode: difference, isolamento de mídia e persistência em localStorage.",
+      "architecture": "Classe única Darkmode (src/darkmode.js) compilada para UMD/browser via Webpack 4 (src/index.js -\u003e lib/darkmode-js.js), injetando DOM e stylesheet inline em data:text/css.",
+      "core_patterns": [
+        "Inversão automática de paleta sem refatorar CSS existente usando .darkmode-layer com mix-blend-mode: difference e expansão animada por scale(100)",
+        "Isolamento seletivo de imagens e elementos preservados via isolation: isolate em img, .darkmode-ignore",
+        "Detecção inicial com prioridade explícita: localStorage ('darkmode') quando saveInCookies=true, senão matchMedia('(prefers-color-scheme: dark)') via autoMatchOsTheme",
+        "Guarda SSR via IS_BROWSER = typeof window !== 'undefined' e injeção dinâmica de CSS via \u003clink rel=\"stylesheet\" href=\"data:text/css;charset=UTF-8,...\"\u003e"
+      ],
+      "key_files": [
+        "src/darkmode.js",
+        "src/index.js",
+        "lib/darkmode-js.js",
+        "test/index.spec.js",
+        "webpack.config.js"
+      ],
+      "security_controls": [
+        "Alerta de XSS em options.label: atribuído via button.innerHTML sem sanitização (exige apenas conteúdo confiável/estático)",
+        "Interpolação direta de opções CSS na data: URI gerada por addStyle(css) exigindo valores confiáveis de configuração"
+      ],
+      "agent_ux_patterns": [
+        "Atributos ARIA no botão widget (aria-label, aria-checked, role=\"checkbox\") e suporte a fallback sem barra via .darkmode-toggle--inactive",
+        "Integração drop-in em sites legados sem design tokens prévios usando .darkmode-ignore como escape hatch"
+      ],
+      "doc_path": "docs/repos/darkmode-js.md",
+      "playbooks": [
+        "docs/playbooks/04-ui-design-systems.md"
+      ]
+    },
+    {
+      "id": "dark-mode-toggle",
+      "name": "dark-mode-toggle",
+      "author": "GoogleChromeLabs (Thomas Steiner)",
+      "upstream_url": "https://github.com/GoogleChromeLabs/dark-mode-toggle",
+      "license": "Apache-2.0",
+      "source_relpath": "learning/dark-mode-toggle",
+      "category": "UI/UX \u0026 Design Systems",
+      "version": "0.18.0",
+      "stack": [
+        "JavaScript (ESM)",
+        "Web Components",
+        "Shadow DOM",
+        "CSS Custom Properties",
+        "TypeScript (.d.ts)",
+        "Terser"
+      ],
+      "focus": "Web Component oficial do GoogleChromeLabs para alternar esquemas light/dark/system controlando folhas de estilo prefers-color-scheme sem flicker no carregamento.",
+      "architecture": "Custom Element \u003cdark-mode-toggle\u003e (src/dark-mode-toggle.mjs) encapsulado em Shadow DOM aberto com ::part(), acompanhado do loader síncrono anti-FOUC dark-mode-toggle-stylesheets-loader.js.",
+      "core_patterns": [
+        "Controle não-destrutivo de \u003clink rel=\"stylesheet\" media=\"(prefers-color-scheme: ...)\"\u003e e \u003cstyle\u003e alternando link.media ('all' vs 'not all') e link.disabled",
+        "Loader síncrono anti-FOUC (src/dark-mode-toggle-stylesheets-loader.js) reescrevendo media queries e meta color-scheme antes da primeira pintura",
+        "Três aparências nativas (toggle, switch, three-way) sincronizadas via CustomEvents compostos (colorschemechange, permanentcolorscheme) e atributos refletidos",
+        "Estilização encapsulada expondo Shadow Parts (::part(lightLabel), ::part(darkRadio), etc.) e CSS Custom Properties (--dark-mode-toggle-*)"
+      ],
+      "key_files": [
+        "src/dark-mode-toggle.mjs",
+        "src/dark-mode-toggle-stylesheets-loader.js",
+        "src/dark-mode-toggle.d.ts",
+        "src/template-contents.tpl",
+        "demo/without-flashing.html"
+      ],
+      "security_controls": [
+        "Acesso a localStorage isolado em blocos try/catch contra bloqueio de cookies/storage por privacidade",
+        "Atualização de rótulos visuais estritamente via textContent e validação com RangeError para atributos mode/appearance inválidos"
+      ],
+      "agent_ux_patterns": [
+        "Tipagem pública completa para HTMLElementTagNameMap e GlobalEventHandlersEventMap em src/dark-mode-toggle.d.ts",
+        "Separação clara entre camada de preferência do SO (prefers-color-scheme) e persistência explícita (permanent)"
+      ],
+      "doc_path": "docs/repos/dark-mode-toggle.md",
+      "playbooks": [
+        "docs/playbooks/04-ui-design-systems.md"
+      ]
+    },
+    {
+      "id": "next-themes",
+      "name": "next-themes",
+      "author": "Paco Coursey",
+      "upstream_url": "https://github.com/pacocoursey/next-themes",
+      "license": "MIT",
+      "source_relpath": "learning/next-themes",
+      "category": "UI/UX \u0026 Design Systems",
+      "version": "0.4.6",
+      "stack": [
+        "TypeScript",
+        "React (16.8–19)",
+        "Next.js",
+        "tsup",
+        "pnpm",
+        "Turborepo",
+        "Vitest",
+        "Playwright"
+      ],
+      "focus": "Abstração padrão para gerenciamento de tema claro/escuro e multi-tema em apps React/Next.js SSR sem flash inicial (FOUC), com suporte a CSP nonce e sincronia entre abas.",
+      "architecture": "Monorepo pnpm/Turborepo contendo o pacote next-themes (ThemeProvider, useTheme, ThemeScript em src/index.tsx e script inline síncrono em src/script.ts) e suíte E2E Playwright.",
+      "core_patterns": [
+        "Script inline síncrono pré-hidratação (\u003cThemeScript\u003e serializando script.toString()) com suppressHydrationWarning evitando flash entre SSR e cliente",
+        "Resolução flexível de atributos no \u003chtml\u003e (class, data-*, arrays de atributos e mapeamento value) somada a forcedTheme por rota e enableColorScheme (style.colorScheme)",
+        "Prevenção de piscadas em transições CSS (disableTransitionOnChange) injetando regra transition:none!important com reflow forçado via getComputedStyle(document.body)",
+        "Sincronização automática entre abas via window.addEventListener('storage', ...) e suporte a updater funcional em setTheme"
+      ],
+      "key_files": [
+        "next-themes/src/index.tsx",
+        "next-themes/src/script.ts",
+        "next-themes/src/types.ts",
+        "next-themes/__tests__/index.test.tsx",
+        "test/switch-theme.test.ts",
+        "test/forced-theme.test.ts"
+      ],
+      "security_controls": [
+        "Suporte nativo a Content Security Policy via prop nonce aplicada tanto em \u003cThemeScript\u003e (apenas no SSR para evitar vazamento no DOM) quanto no \u003cstyle\u003e de disableTransitionOnChange",
+        "Encapsulamento de localStorage em try/catch e criação de texto CSS via document.createTextNode em disableAnimation"
+      ],
+      "agent_ux_patterns": [
+        "Proteção contra providers aninhados (ThemeProvider ignora contexto duplicado repassando children) e SSR safe via typeof window === 'undefined'",
+        "Contrato tipado estrito (ThemeProviderProps, UseThemeProps, DataAttribute template literal) testado em Vitest e Playwright"
+      ],
+      "doc_path": "docs/repos/next-themes.md",
+      "playbooks": [
+        "docs/playbooks/04-ui-design-systems.md"
+      ]
     }
   ],
   "playbooks": [
@@ -1087,7 +1226,7 @@
       "id": "04-ui-design-systems",
       "title": "04 — UI Engineering \u0026 Design Systems",
       "path": "../docs/playbooks/04-ui-design-systems.md",
-      "summary": "Tokens 4px/W3C DTCG, WCAG AA, RTL first-class, 9 passes Unslop e #board-data imutável."
+      "summary": "Tokens 4px/W3C DTCG, WCAG AA, RTL first-class, 9 passes Unslop, #board-data e tema escuro anti-FOUC."
     }
   ]
 }
