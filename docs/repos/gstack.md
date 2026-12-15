@@ -1,6 +1,6 @@
 # Gstack
 
-- **Repositório oficial:** [garrytan/gstack](https://github.com/garrytan/gstack) (v`1.111.3.0`)
+- **Repositório oficial:** [garrytan/gstack](https://github.com/garrytan/gstack) (v`1.111.7.0`)
 - **Autor / Organização:** Garry Tan
 - **Licença:** `MIT`
 - **Categoria:** Workflows, SDD & Meta-Skills
@@ -18,7 +18,8 @@ Estrutura principal observada:
 - `docs/context-bill.md` e `preamble-hoist.ts`: orçamento explícito de tokens no prompt inicial.
 - `bin/gstack-doctor`, `bin/gstack-repo-trap-scan.ts`, `lib/repo-trap-scan.ts` e `lib/repo-trap/*`: scanner estático preventivo para repositórios não confiáveis.
 - `bin/gstack-decision-log`, `lib/gstack-decision-repo.ts` e `lib/gstack-decision-repo-guard.ts`: log de decisões versionado sem conflitos de merge.
-- `lib/branch-review-rounds.ts`, `lib/branch-review-starts.ts` e `bin/gstack-review-dispatch`: teto mecânico pré-PR de 2 rodadas e retomada isolada de estágios de revisão sobre árvore exata.
+- `lib/branch-review-rounds.ts`, `lib/branch-review-starts.ts`, `lib/review-convergence.ts` e `bin/gstack-review-dispatch`: teto mecânico pré-PR de 2 rodadas, avaliador puro de convergência de revisão (com telemetria shadow fail-open) e retomada isolada de estágios sobre árvore exata.
+- `crew/bin/gstack-ship-preadmit` e `crew/lib/ship-queue-preadmit.ts`: probe *read-only* de pré-admissão para detectar conflitos e drift de dependências em PRs na fila antes do merge.
 
 ## 2. Tecnologias, Frameworks e Ferramentas
 
@@ -32,7 +33,7 @@ Estrutura principal observada:
    - Em vez de duplicar Markdown manualmente entre plataformas, `gen-skill-docs.ts` gera artefatos por host (`hosts/define-host.ts`) e `skill-check.ts` garante sincronia.
    - `bin/gstack-skill-start` reduz forks extras de subprocessos no arranque em Linux mesmo em checkouts shallow, mantendo distribuição **Core-10** + packs opt-in com `preamble-hoist.ts` e orçamento em `docs/context-bill.md`.
 2. **Daemon `$B` com Referências Compactas (`@e1`/`@c1`):**
-   - Mantém sessão persistente de navegador via locks PID com `linkSync` e expõe elementos interativos pelo `ariaSnapshot()` usando identificadores curtos (`@e1`, `@c1`), economizando milhares de tokens por interação; `$B text` lê o texto renderizado ao vivo preservando quebras de linha.
+   - Mantém sessão persistente de navegador via locks PID com `linkSync` e expõe elementos interativos pelo `ariaSnapshot()` usando identificadores curtos (`@e1`, `@c1`), economizando milhares de tokens por interação; skills de browser/design usam APIs suportadas do Playwright (substituindo chamadas privadas CDP do Aside) e `$B text` lê o texto renderizado preservando quebras de linha.
 3. **Máquina de Estados `Autoplan`, Estágios Desacoplados e Testing Stateful:**
    - Pipeline sequencial `CEO -> Design -> DX -> Eng`, reforçado pelo `Review Army`, estágios de revisão desacoplados por árvore exata (`gstack-review-dispatch stage-status` e `resume`), teto pré-PR de duas rodadas (`lib/branch-review-rounds.ts`), prompts leves dedicados para diffs de risco zero (`#5372`), auditorias documentais amplas limitadas a 1 passagem por ciclo (`gstack-docs-candidate broad-cap`) e orientação de testes baseados em modelo de referência e tempo virtual em skills de engenharia.
    - O modo commitado em repositório (`.gstack/decisions.jsonl`) utiliza `gstack-jsonl-merge` sem conflitos entre branches paralelas e append seguro em `lib/jsonl-store.ts` (`O_APPEND` verificando newline final).

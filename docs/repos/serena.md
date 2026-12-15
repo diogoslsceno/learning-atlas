@@ -29,7 +29,7 @@ Estrutura principal observada:
    - Caches de símbolos passam a ser gravados em disco com throttling máximo de 30s (e sempre no desligamento/reinício limpo, inclusive sob `sse` e `streamable-http`).
 2. **Gerenciamento Seguro de Buffers (`LSPFileBuffer`) e Operação Headless:**
    - Controla arquivos abertos no servidor de linguagem por contagem de referências (`ref_count`), garantindo sincronização entre disco, editor e estado do LSP.
-   - `start-mcp-server --headless` aplica overrides sem interface; modos `ext-full` e `ext-readonly` permitem acesso externo controlado no REPL.
+   - `start-mcp-server --headless` aplica overrides sem interface; modos `ext-full` e `ext-readonly` permitem acesso externo controlado no REPL, com contexto dedicado para OpenCode e `get_current_config` funcional mesmo sem projeto ativo.
 3. **Execução Serializada e Fast-Path de Hooks:**
    - `TaskExecutor` enfileira operações para evitar conflitos de concorrência contra servidores LSP stateful.
    - `serena-hooks` mantém a lista `EDIT_CAPABLE_TOOL_NAMES` gerada por código para decidir em caminho rápido quando regras de projeto precisam ser aplicadas.

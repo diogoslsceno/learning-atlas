@@ -8,7 +8,7 @@
 
 ## 1. Visão Geral e Arquitetura
 
-O `Spec-Kit` (`specify-cli` v`1.5.1.dev0`) é a plataforma oficial de **Spec-Driven Development (SDD)** da GitHub, combinando uma CLI Python altamente modular, servidor MCP local, 43 integrações nativas de agentes e um motor de workflows multi-etapas com linguagem de expressões própria.
+O `Spec-Kit` (`specify-cli` v`1.5.2.dev0`, após release `1.5.1`) é a plataforma oficial de **Spec-Driven Development (SDD)** da GitHub, combinando uma CLI Python altamente modular, servidor MCP local, 43 integrações nativas de agentes e um motor de workflows multi-etapas com linguagem de expressões própria.
 
 Estrutura observada:
 - `src/specify_cli/`: núcleo da CLI (`__init__.py` com `app = typer.Typer(...)`, `command_init.py`, `file_helper.py`, `shared_infra.py`, `catalogs.py`), `integrations/` (**43 integrações**), `extensions/`, `presets/` (`PresetResolver`), `bundles/`, `workflows/` (motor + **14 step types** + `expressions/` com **Lark** + `overlay/`), `mcp_server/` (`create_server()`, `run_stdio_server()`), `authentication/` (`AUTH_REGISTRY`), `artifacts/` e `events/`.

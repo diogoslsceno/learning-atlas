@@ -25,3 +25,16 @@ Consolidado das técnicas usadas pelos repositórios de interface e design para 
   - `embed-images.py` injeta imagens locais como `data:` URIs dentro do JSON com atomicidade e escape `</` -> `<\/`; `snapshot.mjs` produz capturas HTML autocontidas removendo scripts ativos.
 - **Design System Vivo em Monorepo ([Supabase](../repos/supabase.md)):**
   - Separação limpa entre primitivos nominais (`packages/ui` com shadcn/Radix/Base UI), padrões compostos com *subpath exports* para tree-shaking (`packages/ui-patterns`) e registry/demos dedicados (`apps/design-system`, `apps/ui-library`).
+
+## 4. Produção de Tema Escuro, Anti-FOUC e CSP
+
+| Abordagem | Caso de Uso | Exemplo Observado |
+| --- | --- | --- |
+| **React/Next.js SSR (`ThemeScript` + `ThemeProvider`)** | Apps SSR/SSG exigindo zero flash (FOUC), multi-tema, `style.colorScheme`, `nonce` CSP e sincronia entre abas (`storage`) | [next-themes](../repos/next-themes.md) |
+| **Web Component + Media Queries (`<dark-mode-toggle>`)** | Sites framework-free com Shadow DOM (`::part()`), loader síncrono (`dark-mode-toggle-stylesheets-loader.js`) e `prefers-color-scheme` | [dark-mode-toggle](../repos/dark-mode-toggle.md) |
+| **Overlay `mix-blend-mode: difference`** | Páginas legadas sem design tokens prévios, usando `isolation: isolate` em imagens e `.darkmode-ignore` | [Darkmode.js](../repos/darkmode-js.md) |
+
+- **Invariantes para Tema Escuro em Produção:**
+  - Aplicar preferência salva antes da primeira pintura (`ThemeScript` ou loader síncrono) para evitar flash claro/escuro em SSR ou carregamento inicial.
+  - Propagar `color-scheme` (`light`/`dark`) para alinhar scrollbars e inputs nativos, envolver `localStorage` em `try/catch` (cookies bloqueados) e suprimir transições parciais durante a troca (`disableTransitionOnChange` com reflow via `getComputedStyle`).
+  - Evitar `innerHTML` em rótulos dinâmicos (preferir `textContent` como em `dark-mode-toggle`) e propagar `nonce` em `<script>`/`<style>` quando houver Content Security Policy estrita.

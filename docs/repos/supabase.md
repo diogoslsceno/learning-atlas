@@ -19,7 +19,7 @@ Estrutura observada (`pnpm 12.21` + `Turborepo 2.11.10`, Node 26):
 
 ## 2. Tecnologias, Frameworks e Ferramentas
 
-- **Monorepo & Qualidade:** `pnpm@12.21.0` (`catalog:`, `blockExoticSubdeps: true`, `minimumReleaseAge: 4320`), `turbo`, `typescript` (`~6.0.2` + `@typescript/native`), `oxfmt`, `eslint` (`lint:ratchet`), `knip` (código morto), `check-case-hazards.mjs`.
+- **Monorepo & Qualidade:** `pnpm@12.21.0` (`catalog:`, `blockExoticSubdeps: true`, `minimumReleaseAge: 4320`), `turbo`, `typescript` (`~6.0.2` + `@typescript/native`), `oxfmt`, `oxlint` (`oxlint-config-supabase` nos apps web) + `eslint` (`lint:ratchet`), `knip` (código morto), `check-case-hazards.mjs`.
 - **Frontend & BFF:** React `^19.2.6`, TanStack Start/Router/Query + Nitro + Vite 8, Next.js 16, Astro 7, Tailwind CSS v4, Valtio, Zod, `@supabase/supabase-js`.
 - **IA, SQL & Testes:** Vercel `ai` SDK, `@modelcontextprotocol/sdk`, `braintrust` (evals), `libpg-query` (WASM parser SQL), Vitest (`node` / `jsdom` / `jsdom-platform`), MSW, Playwright + `@axe-core/playwright`.
 
@@ -37,7 +37,7 @@ Estrutura observada (`pnpm 12.21` + `Turborepo 2.11.10`, Node 26):
 
 - **SQL Seguro por Branded Types (`packages/pg-meta/src/pg-format/index.ts`):** distingue `SafeSqlFragment`, `WriteSqlFragment` e `UntrustedSqlFragment` (exigindo promoção explícita via `acceptUntrustedSql()` em fluxos iniciados pelo usuário) além de parsing WASM `libpg-query`.
 - **Middlewares & API Wrapper (`apps/studio/start.ts`, `apiWrapper.ts`):** `createApiHandlers` encapsula `withAuth` JWT, parsing JSON seguro (`400`) e HTTP `405 Allow`; `platformApiGuard` e `crossOriginGuard` protegem contra rotas indevidas e CSRF em self-hosted.
-- **Gateway, Self-Hosted & Criptografia Interna:** Envoy impõe RBAC `DENY` por padrão para `/mcp`; `docker/update.sh`, `setup.sh` e `reset.sh` fixam SHA exato em snapshots completos, alertam sobre variáveis `.env` inválidas antes de atualizar e desligam *phone sign-up* por padrão; o BFF encripta strings Postgres com `PG_META_CRYPTO_KEY` em `x-connection-encrypted`.
+- **Gateway, Self-Hosted & Criptografia Interna:** Envoy impõe RBAC `DENY` por padrão para `/mcp`; `docker/update.sh`, `setup.sh` e `reset.sh` fixam SHA exato em snapshots completos, alertam sobre variáveis `.env` inválidas antes de atualizar e desligam *phone sign-up* por padrão, enquanto scripts de chaves (`generate-keys.sh`, `add-new-auth-keys.sh`, `rotate-new-api-keys.sh`) falham em modo não-interativo sem `--update-env`; o BFF encripta strings Postgres com `PG_META_CRYPTO_KEY` em `x-connection-encrypted`.
 - **Cadeia de Suprimentos:** `minimumReleaseAge: 4320` (72h) + `blockExoticSubdeps: true` + `only-allow pnpm`.
 
 ## 5. Lições Reaproveitáveis

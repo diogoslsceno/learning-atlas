@@ -33,6 +33,10 @@ class SearchAndCliTests(unittest.TestCase):
         self.assertGreaterEqual(len(author_hits), 1)
         self.assertEqual(author_hits[0]["id"], "context7")
 
+        theme_hits = index.search("ThemeScript disableTransitionOnChange nonce", limit=3)
+        self.assertGreaterEqual(len(theme_hits), 1)
+        self.assertEqual(theme_hits[0]["id"], "next-themes")
+
     def test_cli_list_show_search_matrix_and_verify_json_contracts(self) -> None:
         expected_count = len(load_catalog(DEFAULT_ROOT)["repositories"])
         self.assertGreaterEqual(expected_count, 13)

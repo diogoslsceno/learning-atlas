@@ -33,7 +33,7 @@ Estrutura observada:
 2. **Gramática Fechada Determinística (`reasoning_contract.py`):**
    - `parse_decision_rules()` e `apply_decision_rules()` avaliam regras JSON contra conjuntos fechados (`ALLOWED_CONDITIONS`, `ACTION_PREFIXES = {"constraint", "style", "pattern", "mode"}`) sem `eval()`.
 3. **Motor BM25 Multilíngue e Hierarquia *Master + Overrides*:**
-   - Normaliza EN/AR/ZH/JA (incluindo aliases de chinês tradicional e tipografia CJK sensível ao script), garante pontuação correta com `--rtl` (sem falsos resultados vazios), detecta negações como `"without dark mode"` e informa explicitamente quando flags `--max-results`/`--full` são ignoradas no modo `--design-system`.
+   - Normaliza EN/AR/ZH/JA (incluindo aliases de chinês tradicional e tipografia CJK sensível ao script), garante pontuação correta com `--rtl` (sem falsos resultados vazios), detecta negações como `"without dark mode"` e exige `--persist` ou `--preview` explícito para flags de escrita de arquivos no modo `--design-system`.
    - `persist_design_system()` grava `design-system/<slug>/MASTER.md`, sobrescritas `pages/<page>.md`, tokens **W3C DTCG** (`tokens.json`), `tokens.css` e `preview.html` com suporte RTL (`--ui-direction`, `dir="auto"`, `unicode-bidi: isolate`) e `prefers-reduced-motion`.
 4. **Validação Contínua de Dados, Ativos e Contraste (`validate_data.py`, `validate-asset.cjs`):**
    - Verifica alinhamento 1:1 de 194 categorias, pares de contraste WCAG AA em `COLOR_CONTRAST_PAIRS` (4.5:1 texto, 3.0:1 foco), ausência de ciclos em `Parent Style ID`, dimensões mínimas de ativos na skill `brand` (`validate-asset.cjs`) e proveniência de licenças/fontes.

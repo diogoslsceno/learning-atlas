@@ -55,7 +55,7 @@ def render_dashboard_html(root: Path | None = None) -> str:
                 "id": "04-ui-design-systems",
                 "title": "04 — UI Engineering & Design Systems",
                 "path": "../docs/playbooks/04-ui-design-systems.md",
-                "summary": "Tokens 4px/W3C DTCG, WCAG AA, RTL first-class, 9 passes Unslop e #board-data imutável.",
+                "summary": "Tokens 4px/W3C DTCG, WCAG AA, RTL first-class, 9 passes Unslop, #board-data e tema escuro anti-FOUC.",
             },
         ],
     }
@@ -408,10 +408,10 @@ def render_dashboard_html(root: Path | None = None) -> str:
 
           <rect x="448" y="16" width="200" height="144" rx="10" fill="var(--surface-muted)" stroke="var(--border)" />
           <text x="548" y="42" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">UI/UX &amp; Design Systems</text>
-          <text x="548" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="12">Unslop</text>
-          <text x="548" y="90" text-anchor="middle" fill="var(--text-muted)" font-size="12">UI-UX-Pro-Max-Skill</text>
-          <text x="548" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="12">Mobbin Skills</text>
-          <text x="548" y="140" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">WCAG AA · RTL · Tokens</text>
+          <text x="548" y="68" text-anchor="middle" fill="var(--text-muted)" font-size="11">Unslop · UI-UX-Pro-Max</text>
+          <text x="548" y="90" text-anchor="middle" fill="var(--text-muted)" font-size="11">Mobbin · next-themes</text>
+          <text x="548" y="112" text-anchor="middle" fill="var(--text-muted)" font-size="11">dark-mode-toggle · Darkmode.js</text>
+          <text x="548" y="140" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700">WCAG AA · RTL · Dark Mode</text>
 
           <rect x="668" y="16" width="204" height="144" rx="10" fill="var(--surface-muted)" stroke="var(--border)" />
           <text x="770" y="42" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">AppSec &amp; Plataforma</text>

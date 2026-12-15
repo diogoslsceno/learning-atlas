@@ -1,6 +1,6 @@
 # Context7
 
-- **Repositório oficial:** [upstash/context7](https://github.com/upstash/context7) (`packages/mcp` v`4.9.9`, `packages/cli` `ctx7` v`0.13.3`)
+- **Repositório oficial:** [upstash/context7](https://github.com/upstash/context7) (`packages/mcp` v`4.9.10`, `packages/cli` `ctx7` v`0.13.4`)
 - **Autor / Organização:** Upstash, Inc.
 - **Licença:** `MIT`
 - **Categoria:** Agentes, MCP & CLI Toolkits
@@ -30,7 +30,7 @@ Estrutura do workspace `pnpm`:
 2. **Coerção Defensiva de Argumentos LLM (`z.preprocess`):**
    - `aliasArgs`, `clampNumbers` e `queryAsPattern` absorvem variações comuns de chamadas de ferramentas feitas por diferentes modelos sem quebrar validação estrita.
 3. **Visibilidade Explícita, Comparação de Versões, Telemetria & Experimentos A/B:**
-   - Ferramentas diferenciam quem vê cada dado via `visibility: ["app"] | ["model"]`; `diff-code` (`DIFF_CODE_TOOL`) compara implementações entre versões e ativa automaticamente ferramentas de leitura de código; `skills.ts` mantém cache LRU indexado por SHA-256 e `team-skills-usage.ts` contabiliza carregamento ao ler `SKILL.md`.
+   - Ferramentas diferenciam quem vê cada dado via `visibility: ["app"] | ["model"]`; `diff-code` (`DIFF_CODE_TOOL`) compara implementações entre versões e ativa automaticamente ferramentas de leitura de código, somando-se a 6 ferramentas experimentais opt-in de code intelligence/navigation (`packages/mcp/src/lib/code-navigation-tools.ts`, `code-navigation.ts`); `skills.ts` mantém cache LRU indexado por SHA-256 e `team-skills-usage.ts` contabiliza carregamento ao ler `SKILL.md`.
    - O cliente MCP propaga o identificador de conversa (`conversation ID`) à API Context7 (documentado na página de privacidade), enquanto `instructions-experiment.ts` e `server-instructions.ts` permitem testar variações diretivas (*when to call*).
 4. **Resiliência HTTP e Orientações de Indexação:**
    - `HttpClient` compõe múltiplos `AbortSignal` para timeouts/cancelamentos e aplica retentativas apenas em operações idempotentes; durante indexações em andamento (HTTP 202), `indexingAnswer` informa limites concretos de espera (`Retry-After` / `retryMinutes`) para evitar chamadas prematuras contra a cota.
